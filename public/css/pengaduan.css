@@ -1,0 +1,633 @@
+/* ===========================================================
+   PENGADUAN LAYANAN
+   Style dibuat sama seperti Pakta Integritas
+=========================================================== */
+/* ==========================
+   HALAMAN PENGADUAN
+========================== */
+
+.pengaduan-page{
+    padding:40px;
+}
+
+.pengaduan-card{
+    max-width:950px;
+    margin:auto;
+    background:#fff;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(91,44,131,.12);
+    padding:40px;
+}
+
+.pengaduan-title{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.pengaduan-title h2{
+    color:#5B2C83;
+    font-weight:700;
+    margin-bottom:10px;
+}
+
+.pengaduan-title p{
+    color:#777;
+}
+
+/* Form */
+
+.form-group{
+    margin-bottom:22px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#444;
+}
+
+.form-control{
+
+    width:100%;
+
+    padding:13px 15px;
+
+    border:1px solid #ddd;
+
+    border-radius:10px;
+
+    transition:.3s;
+
+}
+
+.form-control:focus{
+
+    outline:none;
+
+    border-color:#8E5FC3;
+
+    box-shadow:0 0 0 4px rgba(142,95,195,.15);
+
+}
+
+/* textarea */
+
+textarea.form-control{
+
+    resize:vertical;
+
+    min-height:140px;
+
+}
+
+/* select */
+
+select.form-control{
+
+    cursor:pointer;
+
+}
+
+/* Upload */
+
+input[type=file]{
+
+    width:100%;
+
+    padding:10px;
+
+    border:2px dashed #C8A9EA;
+
+    border-radius:12px;
+
+    background:#FAF7FD;
+
+}
+
+/* Button */
+
+.btn-submit{
+
+    background:#5B2C83;
+
+    color:white;
+
+    padding:14px 35px;
+
+    border:none;
+
+    border-radius:10px;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+.btn-submit:hover{
+
+    background:#442063;
+
+}
+
+/* Alert */
+
+.alert{
+
+    border-radius:12px;
+
+}
+
+/* Responsive */
+
+@media(max-width:768px){
+
+.pengaduan-page{
+
+    padding:20px;
+
+}
+
+.pengaduan-card{
+
+    padding:25px;
+
+}
+
+}
+.paper-container{
+    overflow-x:auto;
+    padding:30px;
+    background:linear-gradient(180deg,#f8f2ff 0%,#efe3ff 100%);
+}
+
+.paper{
+    width:210mm;
+    min-height:297mm;
+    margin:auto;
+    background:#fff;
+    padding:30px 45px;
+    box-shadow:0 0 18px rgba(75,29,117,.15);
+}
+
+.dashboard-paper{
+    margin-top:20px;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.kop{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.kop img{
+    width:90px;
+}
+
+.kop-text{
+    flex:1;
+    text-align:center;
+    margin:0 20px;
+}
+
+.kop-text h5{
+    font-weight:bold;
+    margin-bottom:3px;
+}
+
+.kop-text h6{
+    margin:0;
+    font-size:15px;
+    font-weight:bold;
+}
+
+.kop-text p{
+    margin:0;
+    font-size:13px;
+}
+
+.kan-logo-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.kan-logo-block img{
+    width:70px;
+}
+
+.kan-labels p{
+    margin:0;
+    font-size:12px;
+    font-weight:bold;
+}
+
+/* =====================================
+   GARIS
+===================================== */
+
+.garis1{
+    border:1px solid #000;
+    margin-top:10px;
+    margin-bottom:2px;
+}
+
+.garis2{
+    border:2px solid #000;
+    margin-top:0;
+}
+
+/* =====================================
+   LABEL
+===================================== */
+
+.fmi-label{
+    text-align:right;
+    font-size:14px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.judul{
+    text-align:center;
+    font-weight:bold;
+    text-decoration:underline;
+    margin:25px 0;
+}
+
+/* =====================================
+   TABLE
+===================================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table td{
+    padding:8px 5px;
+    vertical-align:middle;
+}
+
+.form-control{
+    border-radius:8px;
+    border:1px solid #d5c0f2;
+    background:#fdfaff;
+}
+
+textarea.form-control{
+    resize:none;
+}
+
+/* =====================================
+   ISI PERNYATAAN
+===================================== */
+
+.isi{
+    margin-top:35px;
+    text-align:justify;
+    line-height:1.8;
+    font-size:15px;
+}
+
+.isi p{
+    margin-bottom:15px;
+}
+
+/* =====================================
+   TTD
+===================================== */
+
+.signature-area{
+    display:flex;
+    justify-content:flex-end;
+    margin-top:50px;
+}
+
+.ttd{
+    width:260px;
+    text-align:center;
+}
+
+.ttd hr{
+    border:1px solid #000;
+}
+
+/* =====================================
+   BUTTON
+===================================== */
+
+.btn-black{
+    background:linear-gradient(135deg,#6a3cc2 0%,#4b1d75 100%);
+    color:#fff;
+    border-radius:8px;
+    border:none;
+    padding:10px 35px;
+    font-weight:bold;
+}
+
+.btn-black:hover{
+    background:linear-gradient(135deg,#4b1d75 0%,#6a3cc2 100%);
+    color:#fff;
+}
+
+/* =====================================
+   ALERT
+===================================== */
+
+.alert-success{
+    border-radius:0;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media(max-width:992px){
+
+.paper{
+
+    width:100%;
+    padding:25px;
+
+}
+
+.kop{
+
+    flex-direction:column;
+
+}
+
+.kop-text{
+
+    margin:20px 0;
+
+}
+
+.kop img{
+
+    width:70px;
+
+}
+
+.kan-logo-block{
+
+    margin-top:15px;
+
+}
+
+table td{
+
+    display:block;
+    width:100%;
+
+}
+
+table tr{
+
+    margin-bottom:15px;
+    display:block;
+
+}
+
+.signature-area{
+
+    justify-content:center;
+
+}
+
+}
+.paper{
+
+    background:white;
+
+    width:210mm;
+
+    min-height:297mm;
+
+    margin:40px auto;
+
+    padding:35px 45px;
+
+}
+
+.form-resmi{
+
+    margin-top:35px;
+
+}
+
+.form-item{
+
+    display:grid;
+
+    grid-template-columns:240px 20px 1fr;
+
+    align-items:center;
+
+    margin-bottom:28px;
+
+}
+
+.form-item.textarea{
+
+    align-items:start;
+
+}
+
+.form-item label{
+
+    font-size:17px;
+
+}
+
+.form-item span{
+
+    text-align:center;
+
+    font-weight:bold;
+
+}
+
+.form-item input,
+.form-item select{
+
+    border:none;
+
+    border-bottom:2px solid black;
+
+    background:transparent;
+
+    padding:8px 5px;
+
+    font-size:17px;
+
+    width:100%;
+
+}
+
+.form-item textarea{
+
+    width:100%;
+
+    border:none;
+
+    border-bottom:2px solid black;
+
+    resize:none;
+
+    padding:8px 5px;
+
+    font-size:17px;
+
+    min-height:120px;
+
+}
+
+.form-item input:focus,
+.form-item textarea:focus,
+.form-item select:focus{
+
+    outline:none;
+
+    border-bottom:2px solid #5B2C83;
+
+}
+.signature-wrapper{
+
+    display:flex;
+
+    justify-content:flex-end;
+
+    margin-top:60px;
+
+}
+
+.signature-box{
+
+    width:330px;
+
+    text-align:center;
+
+}
+
+.signature-date{
+
+    margin-bottom:20px;
+
+    font-size:18px;
+
+}
+
+#signature-pad{
+
+    width:100%;
+
+    height:170px;
+
+    border:1px dashed #999;
+
+    border-radius:10px;
+
+    background:#fff;
+
+}
+
+.signature-box hr{
+
+    margin-top:15px;
+
+    margin-bottom:8px;
+
+    border:1px solid #000;
+
+}
+
+#previewNama{
+
+    font-weight:bold;
+
+    margin:0;
+
+}
+
+.btn-clear{
+
+    margin-top:15px;
+
+    padding:8px 22px;
+
+    border:none;
+
+    background:#5B2C83;
+
+    color:white;
+
+    border-radius:8px;
+
+}
+.submit-area{
+
+    display:flex;
+
+    justify-content:center;
+
+    margin-top:50px;
+
+}
+
+.btn-submit{
+
+    background:#5B2C83;
+
+    color:white;
+
+    border:none;
+
+    padding:15px 45px;
+
+    border-radius:12px;
+
+    font-size:17px;
+
+    font-weight:bold;
+
+}
+
+.btn-submit:hover{
+
+    background:#442063;
+
+}
+.kategori-select{
+
+    width:100%;
+
+    border:none;
+
+    border-bottom:2px solid black;
+
+    background:white;
+
+    padding:10px 6px;
+
+    font-size:17px;
+
+    cursor:pointer;
+
+}
+
+.kategori-select:focus{
+
+    outline:none;
+
+    border-bottom:2px solid #5B2C83;
+
+}
