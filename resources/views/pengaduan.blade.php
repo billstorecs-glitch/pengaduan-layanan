@@ -4,20 +4,20 @@
 
 @section('content')
 
-<div class="paper-container dashboard-page">
-
-<div class="paper dashboard-paper">
+<div class="proof-page dashboard-page">
 
 @if(session('success'))
 
-<div class="alert alert-success">
-
-    {{ session('success') }}
-
+<div class="success-alert-wrapper">
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
 </div>
 
 @endif
 
+<div class="paper-container">
+<div class="paper dashboard-paper">
 
 <div class="kop">
 
@@ -140,20 +140,6 @@
             type="email"
             name="email"
             value="{{ old('email') }}"
-            required>
-
-    </div>
-
-    <div class="form-item">
-
-        <label>No. HP</label>
-
-        <span>:</span>
-
-        <input
-            type="text"
-            name="telepon"
-            value="{{ old('telepon') }}"
             required>
 
     </div>
@@ -385,7 +371,7 @@
 </form>
 
 </div>
-
+</div>
 </div>
 
 <script>
@@ -436,9 +422,19 @@ const canvas=document.getElementById("signature-pad");
 
 const ctx=canvas.getContext("2d");
 
-canvas.width=320;
+function resizeSignatureCanvas(){
 
-canvas.height=180;
+    const rect=canvas.getBoundingClientRect();
+
+    canvas.width=Math.max(280, Math.round(rect.width));
+
+    canvas.height=180;
+
+}
+
+resizeSignatureCanvas();
+
+window.addEventListener('resize',resizeSignatureCanvas);
 
 let drawing=false;
 
@@ -450,9 +446,9 @@ function getPos(e){
 
         return{
 
-            x:e.touches[0].clientX-rect.left,
+            x:(e.touches[0].clientX-rect.left)*(canvas.width/rect.width),
 
-            y:e.touches[0].clientY-rect.top
+            y:(e.touches[0].clientY-rect.top)*(canvas.height/rect.height)
 
         };
 
@@ -460,9 +456,9 @@ function getPos(e){
 
     return{
 
-        x:e.offsetX,
+        x:e.offsetX*(canvas.width/rect.width),
 
-        y:e.offsetY
+        y:e.offsetY*(canvas.height/rect.height)
 
     };
 

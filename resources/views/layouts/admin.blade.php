@@ -63,7 +63,16 @@
 
 </li>
 
-    </ul>
+@if(auth()->user()->role === 'admin')
+<li class="{{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+    <a href="{{ route('admin.users.index') }}">
+        <i class="bi bi-people-fill"></i>
+        <span>Kelola Akun</span>
+    </a>
+</li>
+@endif
+
+</ul>
 
 <li class="logout-item">
 
@@ -85,11 +94,16 @@
 
 </div>
 
+<button type="button"
+        class="sidebar-backdrop"
+        id="sidebarBackdrop"
+        aria-label="Tutup menu"></button>
+
 <div class="main-content" id="mainContent">
 
     <div class="topbar">
 
-        <button id="hamburger">
+        <button type="button" id="hamburger">
 
             <i class="bi bi-list"></i>
 
@@ -101,20 +115,58 @@
 
 </div>
 
+
 <script>
+document.addEventListener('DOMContentLoaded', function () {
 
-const sidebar = document.getElementById('sidebar');
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const hamburger = document.getElementById('hamburger');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const overlayBreakpoint = window.matchMedia('(max-width: 1100px)');
 
-const main = document.getElementById('mainContent');
+    function closeOverlaySidebar() {
+        sidebar.classList.remove('show');
+        backdrop.classList.remove('show');
+        hamburger.setAttribute('aria-expanded', 'false');
+    }
 
-document.getElementById('hamburger').onclick = () => {
+    hamburger.setAttribute('aria-controls', 'sidebar');
+    hamburger.setAttribute('aria-expanded', 'false');
 
-    sidebar.classList.toggle('close');
+    hamburger.addEventListener('click', function () {
+        if (overlayBreakpoint.matches) {
+            const isOpen = sidebar.classList.toggle('show');
+            backdrop.classList.toggle('show', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+        } else {
+            const isClosed = sidebar.classList.toggle('close');
+            main.classList.toggle('full', isClosed);
+            hamburger.setAttribute('aria-expanded', String(!isClosed));
+        }
+    });
 
-    main.classList.toggle('full');
+    backdrop.addEventListener('click', closeOverlaySidebar);
 
-};
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && overlayBreakpoint.matches) {
+            closeOverlaySidebar();
+        }
+    });
 
+    overlayBreakpoint.addEventListener('change', function () {
+        sidebar.classList.remove('close', 'show');
+        main.classList.remove('full');
+        backdrop.classList.remove('show');
+        hamburger.setAttribute('aria-expanded', 'false');
+    });
+
+    if (overlayBreakpoint.matches) {
+        sidebar.classList.remove('close');
+        main.classList.remove('full');
+    }
+
+});
 </script>
 
 @stack('scripts')

@@ -7,7 +7,6 @@
     --text:#2D2342;
     --shadow:0 10px 25px rgba(91,44,131,.15);
     --sidebar-width:270px;
-    --sidebar-close:80px;
 }
 
 /* RESET */
@@ -22,6 +21,7 @@ body{
     font-family:'Segoe UI',sans-serif;
     background:var(--background);
     color:var(--text);
+    overflow-x:hidden;
 }
 
 /* SIDEBAR */
@@ -33,15 +33,24 @@ body{
     width:var(--sidebar-width);
     height:100vh;
     background:linear-gradient(180deg,var(--primary),var(--primary-dark));
-    transition:.3s;
+    transition:transform .3s ease;
     overflow:hidden;
     z-index:1000;
 }
 
 .sidebar.close{
-    width:var(--sidebar-close);
+    transform:translateX(-100%);
 }
+
+.sidebar-backdrop{
+    display:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+}
+
 .sidebar-header{
+    position:relative;
 
     display:flex;
 
@@ -55,6 +64,37 @@ body{
 
     transition:.3s;
 
+}
+
+.sidebar-close-toggle{
+    position:absolute;
+    top:12px;
+    right:12px;
+    z-index:2;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    width:42px;
+    height:42px;
+    border:1px solid rgba(255,255,255,.35);
+    border-radius:12px;
+    background:rgba(255,255,255,.16);
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.sidebar-close-toggle:hover,
+.sidebar-close-toggle:focus-visible{
+    background:rgba(255,255,255,.28);
+}
+
+body.sidebar-open .sidebar-close-toggle{
+    display:flex;
+}
+
+body.sidebar-open #hamburger{
+    display:none;
 }
 
 /* LOGO */
@@ -81,18 +121,6 @@ body{
     transition:.3s;
 
 }
-/* Logo saat sidebar mengecil */
-
-.sidebar.close .logo-img{
-
-    width:48px;
-
-    height:48px;
-
-    padding:4px;
-
-}
-
 .logo-text{
 
     transition:.3s;
@@ -164,94 +192,91 @@ body{
 
 .main-content{
     margin-left:var(--sidebar-width);
-    transition:.3s;
+    transition:margin-left .3s ease;
     min-height:100vh;
+    min-width:0;
+    width:calc(100% - var(--sidebar-width));
+    max-width:100%;
+    overflow-x:hidden;
 }
 
 .main-content.full{
-    margin-left:var(--sidebar-close);
-}
-
-/* TOPBAR */
-
-.topbar{
-    height:70px;
-    background:white;
-    display:flex;
-    align-items:center;
-    padding:0 20px;
-    box-shadow:var(--shadow);
+    margin-left:0;
+    width:100%;
 }
 
 #hamburger{
-    width:45px;
-    height:45px;
-    border:none;
-    border-radius:12px;
-    background:var(--primary);
-    color:white;
-    font-size:24px;
-    cursor:pointer;
-}
-
-/* COLLAPSE */
-
-.sidebar.close .logo-text{
-
-    opacity:0;
-
-    visibility:hidden;
-
-    width:0;
-
-    height:0;
-
-    overflow:hidden;
-
-}
-
-.sidebar.close .sidebar-menu span{
-    display:none;
-}
-
-.sidebar.close .sidebar-menu a{
-
+    position:fixed;
+    top:calc(16px + env(safe-area-inset-top));
+    left:16px;
+    right:auto;
+    z-index:1201;
+    display:flex;
+    align-items:center;
     justify-content:center;
-
-    padding:15px;
-
-}
-.sidebar.close .sidebar-header{
-
-    padding:15px 5px;
-
-}
-
-.sidebar.close .sidebar-menu i{
-    margin-right:0;
+    width:48px;
+    height:48px;
+    border:1px solid rgba(91,44,131,.12);
+    border-radius:14px;
+    background:#fff;
+    color:var(--primary);
+    font-size:22px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(45,35,66,.2);
+    transition:background .2s ease, box-shadow .2s ease;
 }
 
-/* MOBILE */
-
-@media(max-width:768px){
-
-.sidebar{
-    left:-270px;
+#hamburger:hover{
+    background:#f7f3fc;
+    box-shadow:0 8px 20px rgba(45,35,66,.24);
 }
 
-.sidebar.show{
-    left:0;
+#hamburger:focus-visible{
+    outline:3px solid #fff;
+    outline-offset:3px;
 }
 
-.main-content{
-    margin-left:0;
+#hamburger[aria-expanded="true"]{
+    background:#f2e8ff;
+    color:var(--primary-dark);
 }
 
-.main-content.full{
-    margin-left:0;
-}
+@media(max-width:1100px){
+    .sidebar{
+        transform:translateX(-100%);
+        z-index:1100;
+    }
+
+    .sidebar.show{
+        transform:translateX(0);
+    }
+
+    .main-content,
+    .main-content.full{
+        width:100%;
+        margin-left:0;
+        transition:none;
+    }
+
+    .sidebar-backdrop.show{
+        display:block;
+        position:fixed;
+        inset:0;
+        background:rgba(17, 24, 39, .48);
+        z-index:1090;
+    }
 
 }
+
+@media(max-width:420px){
+    #hamburger{
+        top:calc(12px + env(safe-area-inset-top));
+        left:12px;
+        width:44px;
+        height:44px;
+    }
+}
+
 .logout-btn{
 
     width:100%;
@@ -282,17 +307,6 @@ body{
 
 }
 
-.sidebar.close .logout-btn{
-
-    justify-content:center;
-
-}
-
-.sidebar.close .logout-btn span{
-
-    display:none;
-
-}
 /* ========================= */
 /* DASHBOARD LAYOUT */
 /* ========================= */

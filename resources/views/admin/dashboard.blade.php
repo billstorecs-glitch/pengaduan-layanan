@@ -14,16 +14,6 @@
 
             <h2>Dashboard Admin</h2>
 
-            <div class="live-status">
-
-                <span class="live-dot"></span>
-
-                <span>LIVE</span>
-
-                <small id="liveText">Memuat data...</small>
-
-            </div>
-
         </div>
 
         <div class="admin-box">
@@ -50,7 +40,7 @@
 
     <!-- CARD -->
 
-    <div class="card-grid">
+    <div class="card-grid {{ Auth::user()->role === 'kepala' ? 'card-grid-kepala' : '' }}">
 
         <div class="dashboard-card">
 
@@ -98,12 +88,13 @@
 
             <h2>{{ $baru }}</h2>
 
-            <p>Menunggu Diproses</p>
+            <p>{{ Auth::user()->role === 'kepala' ? 'Belum Dijawab' : 'Menunggu Diproses' }}</p>
 
         </div>
 
 
 
+        @if(Auth::user()->role === 'admin')
         <div class="dashboard-card">
 
             <div class="card-top">
@@ -127,6 +118,7 @@
             <p>Sedang Diproses</p>
 
         </div>
+        @endif
 
 
 
@@ -158,56 +150,34 @@
 
 
 
-    <!-- GRAFIK -->
+<!-- GRAFIK -->
 
-<div class="chart-card">
-    <div class="chart-header">
-        <div>
-            <h4>Grafik Pengaduan</h4>
-            <small id="grafikSubtitle">Jumlah pengaduan per hari, 30 hari terakhir</small>
-        </div>
-        <div class="tabs-grafik" id="tabsGrafik" style="display:flex;gap:4px;background:#faf7fd;border:1px solid #e5d9f5;border-radius:9px;padding:3px;">
-            <button class="active" data-view="harian" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Harian</button>
-            <button data-view="mingguan" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Mingguan</button>
-            <button data-view="bulanan" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Bulanan</button>
-        </div>
-    </div>
-    <canvas id="chartBulanan"></canvas>
-</div>
-
-<div class="chart-card">
-    <div class="chart-header">
-        <div>
-            <h4>Status Pengaduan</h4>
-            <small>Distribusi status pengaduan</small>
-        </div>
-    </div>
-    <div style="max-width:220px;margin:0 auto;">
-    <canvas id="chartStatus"></canvas>
-</div>
-<div id="legendStatus" style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;justify-content:center;"></div>
-    </div>
-
-    <!-- TREN -->
-
-    <div class="chart-card trend-card">
-
+<div class="chart-grid">
+    <div class="chart-card">
         <div class="chart-header">
-
             <div>
-
-                <h4>Tren Pengaduan</h4>
-
-                <small>Perbandingan jumlah pengaduan setiap bulan</small>
-
+                <h4>Grafik Pengaduan</h4>
+                <small id="grafikSubtitle">Jumlah pengaduan per hari, 30 hari terakhir</small>
             </div>
-
+            <div class="tabs-grafik" id="tabsGrafik" style="display:flex;gap:4px;background:#faf7fd;border:1px solid #e5d9f5;border-radius:9px;padding:3px;">
+                <button class="active" data-view="harian" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Harian</button>
+                <button data-view="mingguan" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Mingguan</button>
+                <button data-view="bulanan" style="border:none;background:transparent;font-size:11.5px;font-weight:600;color:#6b5b80;padding:6px 11px;border-radius:7px;cursor:pointer;">Bulanan</button>
+            </div>
         </div>
-
-        <canvas id="chartTrend"></canvas>
-
+        <canvas id="chartBulanan"></canvas>
     </div>
 
+    <div class="chart-card">
+        <div class="chart-header">
+            <div>
+                <h4>Kategori Pengaduan</h4>
+                <small>Jumlah pengaduan berdasarkan kategori</small>
+            </div>
+        </div>
+
+        <canvas id="chartKategori"></canvas>
+    </div>
 </div>
 
 @endsection
@@ -287,73 +257,31 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelector('#tabsGrafik button.active').style.background = '#5B2C83';
     document.querySelector('#tabsGrafik button.active').style.color = '#fff';
 
-    // Status Pengaduan (lingkaran sempurna, legend custom)
-    const statusColors = ['#D97706','#7C3AED','#16A34A'];
-    const statusLabels = @json($statusLabel);
-    const statusValues = @json($statusData);
-
-    new Chart(document.getElementById('chartStatus'), {
-        type: 'doughnut',
+    // Kategori Pengaduan
+    new Chart(document.getElementById('chartKategori'), {
+        type: 'bar',
         data: {
-            labels: statusLabels,
+            labels: @json($kategoriLabel),
             datasets: [{
-                data: statusValues,
-                backgroundColor: statusColors,
-                borderWidth: 3,
-                borderColor: '#fff',
-                hoverOffset: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-                legend: { display: false },
-                tooltip: { backgroundColor: '#3B1E56' }
-            }
-        }
-    });
-
-    const legendStatus = document.getElementById('legendStatus');
-    const totalStatus = statusValues.reduce((a, b) => a + b, 0);
-    statusLabels.forEach((label, i) => {
-        const percent = totalStatus ? Math.round((statusValues[i] / totalStatus) * 100) : 0;
-        legendStatus.innerHTML += `
-            <div style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:#6b5b80;">
-                <span style="width:9px;height:9px;border-radius:3px;background:${statusColors[i]};display:inline-block;"></span>
-                ${label} · ${percent}%
-            </div>`;
-    });
-
-    // Tren Pengaduan
-    new Chart(document.getElementById('chartTrend'), {
-        type: 'line',
-        data: {
-            labels: @json($trendLabel),
-            datasets: [{
-                label: 'Pengaduan',
-                data: @json($trendData),
+                label: 'Jumlah Pengaduan',
+                data: @json($kategoriData),
+                backgroundColor: '#5B2C83',
                 borderColor: '#5B2C83',
-                borderWidth: 2.5,
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                tension: 0.35,
-                fill: true,
-                backgroundColor: gradientFill
+                borderWidth: 1,
+                borderRadius: 5
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: { intersect: false, mode: 'index' },
+            indexAxis: 'y',
             plugins: {
                 legend: { display: false },
                 tooltip: { backgroundColor: '#3B1E56', padding: 10, cornerRadius: 10 }
             },
             scales: {
-                x: { grid: { display: false } },
-                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1EDFB' } }
+                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1EDFB' } },
+                y: { grid: { display: false } }
             }
         }
     });

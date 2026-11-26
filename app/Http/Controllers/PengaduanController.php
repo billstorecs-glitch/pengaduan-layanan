@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengaduan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Mail\PengaduanDikirim;
+use App\Mail\JawabanPengaduanDikirim;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class PengaduanController extends Controller
@@ -32,7 +38,6 @@ public function store(Request $request)
         'instansi' => 'required|max:150',
         'email' => 'required|email',
         'alamat' => 'required',
-        'telepon' => 'required|max:20',
 
         'kategori' => 'required',
 
@@ -80,8 +85,6 @@ public function store(Request $request)
 
         'alamat' => $request->alamat,
 
-        'telepon' => $request->telepon,
-
         'kategori' => $kategori,
 
         'kritik' => $request->kritik,
@@ -104,8 +107,6 @@ public function store(Request $request)
     */
 
     $emailBerhasil = false;
-
-    $whatsappBerhasil = false;
 
 
     try {
@@ -153,141 +154,10 @@ public function store(Request $request)
             '.pdf';
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | NORMALISASI NOMOR WHATSAPP
-        |--------------------------------------------------------------------------
-        */
-
-        $nomorWhatsApp = preg_replace(
-            '/[^0-9]/',
-            '',
-            $pengaduan->telepon
-        );
-
-        if (str_starts_with($nomorWhatsApp, '0')) {
-
-            $nomorWhatsApp =
-                '62' .
-                substr($nomorWhatsApp, 1);
-
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KIRIM PDF LANGSUNG KE WHATSAPP CLOUD API
-        |--------------------------------------------------------------------------
-        */
-
-        $whatsappApiVersion = env('WHATSAPP_API_VERSION', 'v23.0');
-        $whatsappPhoneNumberId = env('WHATSAPP_PHONE_NUMBER_ID');
-        $whatsappAccessToken = env('WHATSAPP_ACCESS_TOKEN');
-
-        if (!$whatsappPhoneNumberId || !$whatsappAccessToken) {
-            throw new \RuntimeException(
-                'WHATSAPP_PHONE_NUMBER_ID atau WHATSAPP_ACCESS_TOKEN belum diisi di file .env.'
-            );
-        }
-
-        $whatsappApiUrl = "https://graph.facebook.com/{$whatsappApiVersion}/{$whatsappPhoneNumberId}";
-
-        Log::info('WhatsApp Cloud API PDF', [
-            'filename' => $fileName,
-            'size' => strlen($pdfContent),
-            'size_kb' => round(strlen($pdfContent) / 1024, 2),
-            'mime' => 'application/pdf',
-        ]);
-
-        $mediaResponse = Http::timeout(60)
-            ->withToken($whatsappAccessToken)
-            ->attach(
-                'file',
-                $pdfContent,
-                $fileName,
-                ['Content-Type' => 'application/pdf']
-            )
-            ->post(
-                "{$whatsappApiUrl}/media",
-                [
-                    'messaging_product' => 'whatsapp',
-                    'type' => 'application/pdf',
-                ]
-            );
-
-        $mediaData = $mediaResponse->json();
-
-        Log::info('WhatsApp Cloud API Media Response', [
-            'pengaduan_id' => $pengaduan->id,
-            'response' => $mediaData,
-            'http_status' => $mediaResponse->status(),
-        ]);
-
-        if (!$mediaResponse->successful() || empty($mediaData['id'])) {
-            throw new \RuntimeException(
-                'Gagal upload PDF ke WhatsApp Cloud API: ' . $mediaResponse->body()
-            );
-        }
-
-        $response = Http::timeout(60)
-            ->withToken($whatsappAccessToken)
-            ->post(
-                "{$whatsappApiUrl}/messages",
-                [
-                    'messaging_product' => 'whatsapp',
-                    'recipient_type' => 'individual',
-                    'to' => $nomorWhatsApp,
-                    'type' => 'document',
-                    'document' => [
-                        'id' => $mediaData['id'],
-                        'caption' =>
-                            "Halo {$pengaduan->nama}, terima kasih telah menyampaikan " .
-                            "pengaduan layanan kepada BPMSPH. Berikut bukti Form Pengaduan " .
-                            "Layanan Anda.",
-                        'filename' => $fileName,
-                    ],
-                ]
-            );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CEK RESPONSE WHATSAPP CLOUD API
-        |--------------------------------------------------------------------------
-        */
-
-        $fonnteResponse = $response->json();
-
-
-        Log::info(
-            'WhatsApp Cloud API Response',
-            [
-                'pengaduan_id' =>
-                    $pengaduan->id,
-
-                'response' =>
-                    $fonnteResponse,
-
-                'http_status' =>
-                    $response->status()
-            ]
-        );
-
-
-        if (
-            $response->successful() &&
-            !empty($fonnteResponse['messages'][0]['id'])
-        ) {
-
-            $whatsappBerhasil = true;
-
-        }
-
-
     } catch (\Throwable $e) {
 
         Log::error(
-            'Gagal mengirim email/WhatsApp',
+            'Gagal mengirim email pengaduan',
             [
                 'pengaduan_id' =>
                     $pengaduan->id,
@@ -306,42 +176,16 @@ public function store(Request $request)
     |--------------------------------------------------------------------------
     */
 
-    if ($emailBerhasil && $whatsappBerhasil) {
-
+    if ($emailBerhasil) {
         return back()->with(
             'success',
-            'Pengaduan berhasil dikirim. ' .
-            'Bukti pengaduan telah dikirim ke email dan WhatsApp Anda.'
+            'Pengaduan berhasil dikirim dan bukti pengaduan telah dikirim ke email Anda.'
         );
-
     }
-
-
-    if ($emailBerhasil && !$whatsappBerhasil) {
-
-        return back()->with(
-            'warning',
-            'Pengaduan berhasil dikirim dan email berhasil diterima, ' .
-            'tetapi PDF gagal dikirim ke WhatsApp.'
-        );
-
-    }
-
-
-    if (!$emailBerhasil && $whatsappBerhasil) {
-
-        return back()->with(
-            'warning',
-            'Pengaduan berhasil dikirim dan PDF berhasil dikirim ke WhatsApp, ' .
-            'tetapi email gagal dikirim.'
-        );
-
-    }
-
 
     return back()->with(
         'warning',
-        'Pengaduan berhasil disimpan, tetapi email dan WhatsApp gagal dikirim.'
+        'Pengaduan berhasil disimpan, tetapi email gagal dikirim.'
     );
 }
 
@@ -349,70 +193,221 @@ public function store(Request $request)
     /**
      * Data Pengaduan Admin
      */
-    public function adminIndex()
-    {
-        $pengaduans = Pengaduan::latest()->paginate(10);
+public function adminIndex()
+{
+    $query = Pengaduan::query();
 
-        return view(
-            'admin.pengaduan.index',
-            compact('pengaduans')
+    // Admin melihat semua pengaduan.
+    // Kepala bagian hanya melihat pengaduan miliknya.
+    if (auth()->user()->role !== 'admin') {
+        $query->where('kepala_id', auth()->id());
+    }
+
+    $pengaduans = $query->latest()->paginate(10);
+
+    return view(
+        'admin.pengaduan.index',
+        compact('pengaduans')
+    );
+}
+
+public function exportExcel()
+{
+    abort_unless(auth()->user()->role === 'admin', 403);
+
+    $pengaduans = Pengaduan::query()
+        ->select(['nama', 'instansi', 'kategori', 'created_at'])
+        ->latest()
+        ->get();
+
+    $spreadsheet = new Spreadsheet();
+    $sheet = $spreadsheet->getActiveSheet();
+    $sheet->setTitle('Data Pengaduan');
+    $sheet->fromArray(['No', 'Nama', 'Instansi', 'Kategori', 'Tanggal'], null, 'A1');
+
+    foreach ($pengaduans as $index => $pengaduan) {
+        $row = $index + 2;
+        $sheet->setCellValue("A{$row}", $index + 1);
+        $sheet->setCellValueExplicit("B{$row}", (string) $pengaduan->nama, DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit("C{$row}", (string) $pengaduan->instansi, DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit("D{$row}", (string) $pengaduan->kategori, DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit(
+            "E{$row}",
+            $pengaduan->created_at->format('d M Y'),
+            DataType::TYPE_STRING
         );
     }
+
+    $lastRow = max(1, $pengaduans->count() + 1);
+    $sheet->getStyle('A1:E1')->applyFromArray([
+        'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+        'fill' => [
+            'fillType' => Fill::FILL_SOLID,
+            'startColor' => ['rgb' => '5B2C83'],
+        ],
+        'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+    ]);
+    $sheet->getStyle("A1:E{$lastRow}")
+        ->getAlignment()
+        ->setVertical(Alignment::VERTICAL_CENTER);
+    $sheet->getStyle("A2:A{$lastRow}")
+        ->getAlignment()
+        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+    $sheet->getStyle("E2:E{$lastRow}")
+        ->getAlignment()
+        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+    foreach (['A' => 8, 'B' => 28, 'C' => 28, 'D' => 24, 'E' => 18] as $column => $width) {
+        $sheet->getColumnDimension($column)->setWidth($width);
+    }
+
+    $sheet->getRowDimension(1)->setRowHeight(24);
+    $sheet->freezePane('A2');
+    $sheet->setAutoFilter("A1:E{$lastRow}");
+
+    return response()->streamDownload(
+        static function () use ($spreadsheet): void {
+            (new Xlsx($spreadsheet))->save('php://output');
+        },
+        'Data-Pengaduan-BPMSPH.xlsx',
+        ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+    );
+}
 
 
     /**
      * Detail
      */
-    public function show(Pengaduan $pengaduan)
-    {
-        return view(
-            'admin.pengaduan.show',
-            compact('pengaduan')
+public function show(Pengaduan $pengaduan)
+{
+    abort_unless(
+        auth()->user()->role === 'admin' ||
+        (int) $pengaduan->kepala_id === (int) auth()->id(),
+        403
+    );
+
+    $kepalaBagian = collect();
+
+    if (auth()->user()->role === 'admin') {
+        $kepalaBagian = User::where('role', 'kepala')
+            ->orderBy('username')
+            ->get();
+    }
+
+    return view(
+        'admin.pengaduan.show',
+        compact('pengaduan', 'kepalaBagian')
+    );
+}
+
+public function teruskan(Request $request, Pengaduan $pengaduan)
+{
+    abort_unless(auth()->user()->role === 'admin', 403);
+
+    $validated = $request->validate([
+        'kepala_id' => ['required', 'integer', 'exists:users,id'],
+    ]);
+
+    $kepala = User::where('role', 'kepala')
+        ->findOrFail($validated['kepala_id']);
+
+    $pengaduan->update([
+        'kepala_id' => $kepala->id,
+        'status' => $pengaduan->jawaban ? 'selesai' : 'diproses',
+    ]);
+
+    return back()->with(
+        'success',
+        'Pengaduan berhasil diteruskan kepada ' . $kepala->username . '.'
+    );
+}
+
+
+public function jawab(Request $request, Pengaduan $pengaduan)
+{
+    abort_unless(
+        auth()->user()->role === 'kepala' &&
+        (int) $pengaduan->kepala_id === (int) auth()->id(),
+        403
+    );
+
+    if ($pengaduan->jawaban) {
+        return back()->with('success', 'Pengaduan ini sudah dijawab.');
+    }
+
+    $validated = $request->validate([
+        'jawaban' => ['required', 'string', 'min:5'],
+    ]);
+
+    $pengaduan->update([
+        'jawaban' => $validated['jawaban'],
+        'dijawab_at' => now(),
+        'status' => 'selesai',
+    ]);
+
+    try {
+        Mail::to($pengaduan->email)
+            ->send(new JawabanPengaduanDikirim($pengaduan));
+
+    } catch (\Throwable $e) {
+
+        Log::error('Gagal mengirim email jawaban pengaduan: ' . $e->getMessage());
+
+        return back()->with(
+            'success',
+            'Jawaban berhasil disimpan, tetapi email gagal dikirim. Silakan periksa konfigurasi email.'
         );
     }
 
-
-    /**
-     * Update Status
-     */
-    public function updateStatus(
-        Request $request,
-        Pengaduan $pengaduan
-    ) {
-
-        $request->validate([
-            'status' => 'required|in:baru,diproses,selesai'
-        ]);
-
-        $pengaduan->update([
-            'status' => $request->status
-        ]);
-
-        return redirect()
-            ->back()
-            ->with(
-                'success',
-                'Status berhasil diperbarui.'
-            );
-    }
+    return back()->with(
+        'success',
+        'Jawaban berhasil dikirim dan PDF telah dikirim ke email pelapor.'
+    );
+}
 
 
     /**
      * Download PDF
      */
-    public function downloadPdf(
-        Pengaduan $pengaduan
-    ) {
 
-        $pdf = Pdf::loadView(
-            'admin.pengaduan.pdf',
-            compact('pengaduan')
-        );
+public function downloadJawabanPdf(Pengaduan $pengaduan)
+{
+    abort_unless(
+        auth()->user()->role === 'admin' ||
+        (
+            auth()->user()->role === 'kepala' &&
+            (int) $pengaduan->kepala_id === (int) auth()->id()
+        ),
+        403
+    );
 
-        return $pdf->download(
-            'Pengaduan-' .
-            $pengaduan->nama .
-            '.pdf'
-        );
-    }
+    abort_if(!$pengaduan->jawaban, 404, 'Jawaban belum tersedia.');
+
+    $pdf = Pdf::loadView(
+        'admin.pengaduan.pdf-jawaban',
+        ['pengaduan' => $pengaduan]
+    );
+
+    return $pdf->download(
+        'Jawaban-Pengaduan-' . $pengaduan->id . '.pdf'
+    );
+}
+
+public function downloadPdf(Pengaduan $pengaduan)
+{
+    abort_unless(
+        auth()->user()->role === 'admin' ||
+        (int) $pengaduan->kepala_id === (int) auth()->id(),
+        403
+    );
+
+    $pdf = Pdf::loadView(
+        'admin.pengaduan.pdf',
+        compact('pengaduan')
+    );
+
+    return $pdf->download(
+        'Pengaduan-' . $pengaduan->nama . '.pdf'
+    );
+}
 }

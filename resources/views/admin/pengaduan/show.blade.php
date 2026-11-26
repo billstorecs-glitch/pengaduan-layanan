@@ -12,6 +12,7 @@
 
             <h2>Detail Pengaduan</h2>
 
+
         </div>
 
         <div>
@@ -65,11 +66,6 @@
             </tr>
 
             <tr>
-                <th>No HP</th>
-                <td>{{ $pengaduan->telepon }}</td>
-            </tr>
-
-            <tr>
                 <th>Alamat</th>
                 <td>{{ $pengaduan->alamat }}</td>
             </tr>
@@ -107,90 +103,188 @@
 
             </tr>
 
+            <tr>
+                <th>Status Pengaduan</th>
+                <td>
+                    @if($pengaduan->statusForRole(auth()->user()->role) === 'baru')
+                        <span class="badge bg-warning text-dark">Baru</span>
+                    @elseif($pengaduan->statusForRole(auth()->user()->role) === 'diproses')
+                        <span class="badge bg-primary">Diproses</span>
+                    @else
+                        <span class="badge bg-success">Selesai</span>
+                    @endif
+                </td>
+            </tr>
+
         </table>
 
     </div>
 
-    <br>
+    @if(auth()->user()->role === 'admin')
 
-    <div class="chart-card">
+        <br>
 
-        <form
-            action="{{ route('admin.pengaduan.update',$pengaduan->id) }}"
-            method="POST">
+        <div class="chart-card">
 
-            @csrf
+            <h5>Teruskan Pengaduan</h5>
 
-            @method('PUT')
+            @if($pengaduan->kepala_id)
+                <div class="alert alert-info">
+                    Pengaduan sudah diteruskan kepada:
+                    <strong>{{ $pengaduan->kepala->username }}</strong>
+                </div>
+            @endif
 
-            <div class="row">
+            <form
+                action="{{ route('admin.pengaduan.teruskan', $pengaduan->id) }}"
+                method="POST">
 
-                <div class="col-md-6">
+                @csrf
+                @method('PUT')
+
+                <div class="mb-3">
 
                     <label class="form-label">
-
-                        Status Pengaduan
-
+                        Pilih Kepala Bagian
                     </label>
 
-                    <select
-                        name="status"
-                        class="form-select">
+                    <select name="kepala_id" class="form-select" required>
 
-                        <option
-                            value="baru"
-                            {{ $pengaduan->status=='baru' ? 'selected' : '' }}>
+                        <option value="">-- Pilih Kepala Bagian --</option>
 
-                            Baru
+                        @foreach($kepalaBagian as $kepala)
+                            <option
+                                value="{{ $kepala->id }}"
+                                {{ $pengaduan->kepala_id == $kepala->id ? 'selected' : '' }}>
 
-                        </option>
+                                {{ $kepala->username }}
 
-                        <option
-                            value="diproses"
-                            {{ $pengaduan->status=='diproses' ? 'selected' : '' }}>
-
-                            Diproses
-
-                        </option>
-
-                        <option
-                            value="selesai"
-                            {{ $pengaduan->status=='selesai' ? 'selected' : '' }}>
-
-                            Selesai
-
-                        </option>
+                            </option>
+                        @endforeach
 
                     </select>
 
+                    @error('kepala_id')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
+
                 </div>
 
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send"></i>
+                    Teruskan Pengaduan
+                </button>
+
+            </form>
+
+        </div>
+
+        @endif
+
+    {{-- JAWABAN YANG DAPAT DILIHAT ADMIN --}}
+    @if(auth()->user()->role === 'admin' && $pengaduan->jawaban)
+
+        <br>
+
+        <div class="chart-card">
+            <h5>Jawaban Kepala Bagian</h5>
+
+            <div class="alert alert-success">
+                Pengaduan sudah dijawab.
             </div>
 
-            <br>
+            <p>{!! nl2br(e($pengaduan->jawaban)) !!}</p>
 
-            <button
-                class="btn btn-primary">
+            <p>
+                <strong>Tanggal Dijawab:</strong>
+                {{ $pengaduan->dijawab_at?->format('d F Y H:i') }}
+            </p>
 
-                <i class="bi bi-check-circle"></i>
-
-                Simpan Status
-
-            </button>
-
-            <a
-                href="{{ route('admin.pengaduan.pdf',$pengaduan->id) }}"
-                class="btn btn-danger">
-
+            <a href="{{ route('admin.pengaduan.pdf-jawaban', $pengaduan->id) }}"
+               class="btn btn-danger">
                 <i class="bi bi-file-earmark-pdf"></i>
-
-                Unduh PDF
-
+                Unduh PDF Jawaban
             </a>
+        </div>
 
-        </form>
+    @endif
 
-    </div>
+    {{-- FORM JAWABAN KEPALA BAGIAN --}}
+
+    @if(auth()->user()->role === 'kepala' && (int) $pengaduan->kepala_id === (int) auth()->id())
+
+        <br>
+
+        <div class="chart-card">
+
+            <h5>Jawaban Pengaduan</h5>
+
+            @if($pengaduan->jawaban)
+
+                <div class="alert alert-success">
+                    Pengaduan ini sudah dijawab.
+                </div>
+
+                <p><strong>Jawaban:</strong></p>
+
+                {!! nl2br(e($pengaduan->jawaban)) !!}
+
+                <p class="mt-3">
+                    <small>
+                        Dijawab pada:
+                        {{ $pengaduan->dijawab_at?->format('d F Y H:i') }}
+                    </small>
+                </p>
+
+            @else
+
+                <form
+                    action="{{ route('admin.pengaduan.jawab', $pengaduan->id) }}"
+                    method="POST">
+
+                    @csrf
+
+                    <div class="mb-3">
+
+                        <label class="form-label">Tulis Jawaban</label>
+
+                        <textarea
+                            name="jawaban"
+                            class="form-control"
+                            rows="6"
+                            placeholder="Tulis jawaban untuk pengaduan ini..."
+                            required>{{ old('jawaban') }}</textarea>
+
+                        @error('jawaban')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i>
+                        Kirim Jawaban
+                    </button>
+
+                </form>
+
+            @endif
+
+        </div>
+
+    @endif
+
+    <br>
+
+    <a
+        href="{{ route('admin.pengaduan.pdf',$pengaduan->id) }}"
+        class="btn btn-danger">
+
+        <i class="bi bi-file-earmark-pdf"></i>
+
+        Unduh PDF
+
+    </a>
 
 </div>
 

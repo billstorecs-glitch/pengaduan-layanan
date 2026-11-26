@@ -4,27 +4,34 @@ namespace App\Http\Controllers;
 
 use App\Models\Pengaduan;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // ==========================
+        $user = Auth::user();
+
+        // Admin melihat semua pengaduan.
+        // Kepala bagian hanya melihat pengaduan miliknya.
+        $query = Pengaduan::query();
+
+        if ($user->role !== 'admin') {
+            $query->where('kepala_id', $user->id);
+        }
+
         // CARD
-        // ==========================
+        $total = (clone $query)->count();
+        $baru = (clone $query)->forWorkflowStatus('baru')->count();
+        $diproses = (clone $query)->forWorkflowStatus('diproses')->count();
+        $selesai = (clone $query)->forWorkflowStatus('selesai')->count();
 
-        $total = Pengaduan::count();
+        if ($user->role === 'kepala') {
+            $baru += $diproses;
+            $diproses = 0;
+        }
 
-        $baru = Pengaduan::where('status','baru')->count();
-
-        $diproses = Pengaduan::where('status','diproses')->count();
-
-        $selesai = Pengaduan::where('status','selesai')->count();
-
-                // ==========================
-        // GRAFIK HARIAN (30 hari terakhir)
-        // ==========================
-
+        // GRAFIK HARIAN
         $harianLabel = [];
         $harianData = [];
 
@@ -33,13 +40,12 @@ class DashboardController extends Controller
 
             $harianLabel[] = $tanggal->translatedFormat('d M');
 
-            $harianData[] = Pengaduan::whereDate('created_at', $tanggal->toDateString())->count();
+            $harianData[] = (clone $query)
+                ->whereDate('created_at', $tanggal->toDateString())
+                ->count();
         }
 
-                // ==========================
-        // GRAFIK MINGGUAN (12 minggu terakhir)
-        // ==========================
-
+        // GRAFIK MINGGUAN
         $mingguanLabel = [];
         $mingguanData = [];
 
@@ -49,80 +55,58 @@ class DashboardController extends Controller
 
             $mingguanLabel[] = $awalMinggu->translatedFormat('d M');
 
-            $mingguanData[] = Pengaduan::whereBetween('created_at', [
-                $awalMinggu->startOfDay(),
-                $akhirMinggu->endOfDay()
-            ])->count();
+            $mingguanData[] = (clone $query)
+                ->whereBetween('created_at', [
+                    $awalMinggu->copy()->startOfDay(),
+                    $akhirMinggu->copy()->endOfDay()
+                ])
+                ->count();
         }
 
-        // ==========================
         // GRAFIK BULANAN
-        // ==========================
-
         $dataChart = [];
 
-        for($i=1;$i<=12;$i++){
-
-            $dataChart[] = Pengaduan::whereYear(
-                'created_at',
-                Carbon::now()->year
-            )
-            ->whereMonth('created_at',$i)
-            ->count();
-
-        }
-
-
-
-        // ==========================
-        // STATUS DISTRIBUSI
-        // ==========================
-
-        $statusLabel = ['Baru','Diproses','Selesai'];
-
-        $statusData = [$baru, $diproses, $selesai];
-
-
-        // ==========================
-        // GRAFIK TREN
-        // ==========================
-
-$trendLabel=[];
-
-        $trendData=[];
-
-        for($i=5;$i>=0;$i--){
-
-            $bulan=Carbon::now()->subMonths($i);
-
-            $trendLabel[]=$bulan->translatedFormat('M Y');
-
-            $trendData[]=Pengaduan::whereYear(
-                    'created_at',
-                    $bulan->year
-                )
-                ->whereMonth(
-                    'created_at',
-                    $bulan->month
-                )
+        for ($i = 1; $i <= 12; $i++) {
+            $dataChart[] = (clone $query)
+                ->whereYear('created_at', Carbon::now()->year)
+                ->whereMonth('created_at', $i)
                 ->count();
-
         }
 
-            return view('admin.dashboard',[
-            'total'=>$total,
-            'baru'=>$baru,
-            'diproses'=>$diproses,
-            'selesai'=>$selesai,
-            'harianLabel'=>$harianLabel,
-            'harianData'=>$harianData,
-            'mingguanLabel'=>$mingguanLabel,
-            'mingguanData'=>$mingguanData,
-            'dataChart'=>$dataChart,
-            'statusLabel'=>$statusLabel,
-            'statusData'=>$statusData,
-            'trendLabel'=>$trendLabel,
-            'trendData'=>$trendData
+        // STATUS DISTRIBUSI
+        $statusLabel = $user->role === 'admin'
+            ? ['Baru', 'Diproses', 'Selesai']
+            : ['Baru', 'Selesai'];
+        $statusData = $user->role === 'admin'
+            ? [$baru, $diproses, $selesai]
+            : [$baru, $selesai];
+
+        // GRAFIK KATEGORI PENGADUAN
+        $kategori = (clone $query)
+            ->selectRaw('kategori, COUNT(*) as jumlah')
+            ->whereNotNull('kategori')
+            ->where('kategori', '<>', '')
+            ->groupBy('kategori')
+            ->orderBy('kategori')
+            ->get();
+
+        $kategoriLabel = $kategori->pluck('kategori');
+        $kategoriData = $kategori->pluck('jumlah');
+
+        return view('admin.dashboard', [
+            'total' => $total,
+            'baru' => $baru,
+            'diproses' => $diproses,
+            'selesai' => $selesai,
+            'harianLabel' => $harianLabel,
+            'harianData' => $harianData,
+            'mingguanLabel' => $mingguanLabel,
+            'mingguanData' => $mingguanData,
+            'dataChart' => $dataChart,
+            'statusLabel' => $statusLabel,
+            'statusData' => $statusData,
+            'kategoriLabel' => $kategoriLabel,
+            'kategoriData' => $kategoriData,
         ]);
     }
 }

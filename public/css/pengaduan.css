@@ -158,16 +158,28 @@ input[type=file]{
 }
 
 }
+.proof-page{
+    width:100%;
+    min-width:0;
+}
+
 .paper-container{
+    display:flex;
+    justify-content:center;
+    width:100%;
+    box-sizing:border-box;
     overflow-x:auto;
-    padding:30px;
+    overflow-y:visible;
+    padding:30px 16px;
     background:linear-gradient(180deg,#f8f2ff 0%,#efe3ff 100%);
 }
 
 .paper{
-    width:210mm;
-    min-height:297mm;
-    margin:auto;
+    flex:0 1 794px;
+    width:min(794px, 100%);
+    min-height:1123px;
+    box-sizing:border-box;
+    margin:20px auto;
     background:#fff;
     padding:30px 45px;
     box-shadow:0 0 18px rgba(75,29,117,.15);
@@ -343,78 +355,31 @@ textarea.form-control{
 ===================================== */
 
 .alert-success{
-    border-radius:0;
+    border-radius:8px;
+}
+
+.success-alert-wrapper{
+    width:794px;
+    max-width:calc(100% - 32px);
+    margin:0 auto 12px;
 }
 
 /* =====================================
    RESPONSIVE
 ===================================== */
 
-@media(max-width:992px){
-
-.paper{
-
+@media(max-width:576px){
+.success-alert-wrapper{
     width:100%;
-    padding:25px;
-
+    box-sizing:border-box;
+    padding:0 8px;
 }
 
-.kop{
-
-    flex-direction:column;
-
-}
-
-.kop-text{
-
-    margin:20px 0;
-
-}
-
-.kop img{
-
-    width:70px;
-
-}
-
-.kan-logo-block{
-
-    margin-top:15px;
-
-}
-
-table td{
-
-    display:block;
+.success-alert-wrapper .alert-success{
     width:100%;
-
+    box-sizing:border-box;
+    overflow-wrap:anywhere;
 }
-
-table tr{
-
-    margin-bottom:15px;
-    display:block;
-
-}
-
-.signature-area{
-
-    justify-content:center;
-
-}
-
-}
-.paper{
-
-    background:white;
-
-    width:210mm;
-
-    min-height:297mm;
-
-    margin:40px auto;
-
-    padding:35px 45px;
 
 }
 
@@ -630,4 +595,72 @@ table tr{
 
     border-bottom:2px solid #5B2C83;
 
+}
+
+@media(max-width:768px){
+    .paper-container{
+        padding:18px 12px;
+    }
+
+    .paper{
+        padding:30px 22px;
+    }
+
+    .kop{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        align-items:center;
+        column-gap:16px;
+        row-gap:14px;
+    }
+
+    .kop > img{
+        grid-column:1;
+        grid-row:1;
+        justify-self:center;
+    }
+
+    .kop-text{
+        grid-column:1 / -1;
+        grid-row:2;
+        min-width:0;
+        margin:0;
+    }
+
+    .kan-logo-block{
+        grid-column:2;
+        grid-row:1;
+        justify-self:center;
+    }
+
+    .form-item,
+    .form-item.textarea{
+        display:grid;
+        grid-template-columns:1fr;
+        align-items:start;
+        gap:5px;
+    }
+
+    .form-item span{
+        display:none;
+    }
+
+    .form-item label{
+        font-weight:700;
+    }
+
+    .form-item input,
+    .form-item select,
+    .form-item textarea{
+        box-sizing:border-box;
+        min-width:0;
+    }
+
+    .signature-wrapper{
+        justify-content:center;
+    }
+
+    .signature-box{
+        width:min(330px, 100%);
+    }
 }

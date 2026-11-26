@@ -217,16 +217,6 @@ FORM PENGADUAN LAYANAN
 
 <tr>
 
-<td class="label">No HP</td>
-
-<td class="colon">:</td>
-
-<td>{{ $pengaduan->telepon }}</td>
-
-</tr>
-
-<tr>
-
 <td class="label">Alamat</td>
 
 <td class="colon">:</td>

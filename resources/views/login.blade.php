@@ -1,6 +1,7 @@
+
 @extends('layouts.app')
 
-@section('title', 'Login Admin')
+@section('title', 'Login')
 
 @section('content')
 
@@ -12,7 +13,7 @@
 
             <img src="{{ asset('img/logo-bpmsph.jpeg') }}" class="login-logo">
 
-            <h2>Login Admin</h2>
+            <h2>Login</h2>
 
             <p>
                 Sistem Pengaduan Layanan BPMSPH
@@ -20,40 +21,38 @@
 
         </div>
 
-        <form method="POST" action="{{ route('login') }}">
+        <form method="POST" action="{{ route('login.post') }}">
 
             @csrf
 
             <div class="mb-3">
-
-                <label>Email</label>
-
+                <label>Username</label>
                 <input
-                    type="email"
+                    type="text"
                     class="form-control"
-                    name="email"
+                    name="username"
+                    value="{{ old('username') }}"
                     required>
-
             </div>
 
             <div class="mb-4">
-
                 <label>Password</label>
-
                 <input
                     type="password"
                     class="form-control"
                     name="password"
                     required>
-
             </div>
 
-            <button class="btn-login">
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    {{ $errors->first() }}
+                </div>
+            @endif
 
+            <button class="btn-login" type="submit">
                 <i class="bi bi-box-arrow-in-right"></i>
-
                 Masuk
-
             </button>
 
         </form>

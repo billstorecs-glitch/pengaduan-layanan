@@ -38,6 +38,15 @@
 
         </div>
 
+        <button type="button"
+                class="sidebar-close-toggle"
+                id="sidebarCloseButton"
+                aria-label="Tutup navigasi"
+                aria-expanded="true"
+                aria-controls="sidebar">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
     </div>
 
     <ul class="sidebar-menu">
@@ -106,17 +115,21 @@
 
 </div>
 
+<button type="button"
+        class="sidebar-backdrop"
+        id="sidebarBackdrop"
+        aria-label="Tutup menu"></button>
+
 <div class="main-content" id="mainContent">
 
-    <div class="topbar">
-
-        <button id="hamburger">
-
-            <i class="bi bi-list"></i>
-
-        </button>
-
-    </div>
+    <button type="button"
+            id="hamburger"
+            class="sidebar-toggle"
+            aria-label="Buka navigasi"
+            aria-expanded="false"
+            aria-controls="sidebar">
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
 
     @yield('content')
 
@@ -129,14 +142,72 @@ const sidebar=document.getElementById("sidebar");
 const main=document.getElementById("mainContent");
 
 const hamburger=document.getElementById("hamburger");
+const sidebarCloseButton=document.getElementById("sidebarCloseButton");
+const backdrop=document.getElementById("sidebarBackdrop");
+const overlayBreakpoint=window.matchMedia('(max-width:1100px)');
 
-hamburger.addEventListener("click",()=>{
+function setSidebarOpenState(isOpen){
+    document.body.classList.toggle('sidebar-open',isOpen);
+    hamburger.setAttribute('aria-expanded',String(isOpen));
+    sidebarCloseButton.setAttribute('aria-expanded',String(isOpen));
+}
 
-    sidebar.classList.toggle("close");
+function closeSidebar(){
+    if(overlayBreakpoint.matches){
+        sidebar.classList.remove('show');
+        backdrop.classList.remove('show');
+    }else{
+        sidebar.classList.add('close');
+        main.classList.add('full');
+    }
 
-    main.classList.toggle("full");
+    setSidebarOpenState(false);
+}
 
+function openSidebar(){
+    if(overlayBreakpoint.matches){
+        sidebar.classList.add('show');
+        backdrop.classList.add('show');
+    }else{
+        sidebar.classList.remove('close');
+        main.classList.remove('full');
+    }
+
+    setSidebarOpenState(true);
+}
+
+hamburger.addEventListener('click',openSidebar);
+sidebarCloseButton.addEventListener('click',closeSidebar);
+
+backdrop.addEventListener('click',closeSidebar);
+
+document.addEventListener('keydown',(event)=>{
+    if(event.key==='Escape' && overlayBreakpoint.matches){
+        closeSidebar();
+    }
 });
+
+overlayBreakpoint.addEventListener('change',()=>{
+    if(overlayBreakpoint.matches){
+        sidebar.classList.remove('close','show');
+        main.classList.remove('full');
+        backdrop.classList.remove('show');
+        setSidebarOpenState(false);
+    }else{
+        sidebar.classList.remove('show','close');
+        backdrop.classList.remove('show');
+        main.classList.remove('full');
+        setSidebarOpenState(true);
+    }
+});
+
+if(overlayBreakpoint.matches){
+    sidebar.classList.remove('show');
+    backdrop.classList.remove('show');
+    setSidebarOpenState(false);
+}else{
+    setSidebarOpenState(true);
+}
 
 </script>
 

@@ -15,20 +15,21 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'email'],
-            'password' => ['required'],
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
-                ->withErrors(['email' => 'Email atau password salah.'])
-                ->onlyInput('email');
+                ->withErrors([
+                    'username' => 'Username atau password salah.'
+                ])
+                ->onlyInput('username');
         }
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.dashboard'));
-    }
+    return redirect()->route('admin.pengaduan.index');    }
 
     public function logout(Request $request)
     {

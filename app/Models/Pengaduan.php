@@ -3,34 +3,82 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Builder;
 
 class Pengaduan extends Model
 {
-protected $fillable=[
+    protected $fillable = [
+        'nama',
+        'jabatan',
+        'instansi',
+        'email',
+        'alamat',
+        'kategori',
+        'kritik',
+        'saran',
+        'signature',
+        'tempat_tanggal',
+        'status',
+        'kepala_id',
+        'jawaban',
+        'dijawab_at',
+    ];
 
-'nama',
+    protected $casts = [
+        'dijawab_at' => 'datetime',
+    ];
 
-'jabatan',
+    protected static function booted(): void
+    {
+        static::saving(function (Pengaduan $pengaduan): void {
+            $pengaduan->setAttribute('status', $pengaduan->workflowStatus());
+        });
+    }
 
-'instansi',
+    public function getStatusAttribute($value): string
+    {
+        return $this->workflowStatus();
+    }
 
-'email',
+    public function statusForRole(string $role): string
+    {
+        $status = $this->workflowStatus();
 
-'alamat',
+        return $role === 'kepala' && $status === 'diproses'
+            ? 'baru'
+            : $status;
+    }
 
-'telepon',
+    public function scopeForWorkflowStatus(Builder $query, string $status): Builder
+    {
+        return match ($status) {
+            'baru' => $query->whereNull('kepala_id'),
+            'diproses' => $query
+                ->whereNotNull('kepala_id')
+                ->where(function (Builder $query): void {
+                    $query->whereNull('jawaban')
+                        ->orWhereRaw("TRIM(COALESCE(jawaban, '')) = ''");
+                }),
+            'selesai' => $query
+                ->whereNotNull('kepala_id')
+                ->whereNotNull('jawaban')
+                ->whereRaw("TRIM(jawaban) <> ''"),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
 
-'kategori',
+    private function workflowStatus(): string
+    {
+        if (!$this->kepala_id) {
+            return 'baru';
+        }
 
-'kritik',
+        return trim((string) $this->jawaban) === '' ? 'diproses' : 'selesai';
+    }
 
-'saran',
-
-'signature',
-
-'tempat_tanggal',
-
-'status'
-
-];
+    public function kepala(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'kepala_id');
+    }
 }

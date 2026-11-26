@@ -25,8 +25,6 @@ Schema::create('pengaduans', function (Blueprint $table) {
 
     $table->text('alamat');
 
-    $table->string('telepon');
-
     $table->string('kategori');
 
     $table->longText('kritik');

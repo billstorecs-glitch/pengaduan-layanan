@@ -24,21 +24,6 @@
     margin-bottom:8px;
 }
 
-.live-status{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    color:#6b7280;
-    font-size:14px;
-}
-
-.live-dot{
-    width:10px;
-    height:10px;
-    border-radius:50%;
-    background:#22c55e;
-}
-
 .admin-box{
     background:#fff;
     border-radius:18px;
@@ -85,6 +70,12 @@
     gap:22px;
 
     margin-bottom:28px;
+
+}
+
+.card-grid-kepala{
+
+    grid-template-columns:repeat(3,1fr);
 
 }
 
@@ -229,7 +220,19 @@
     padding:25px;
 
     box-shadow:0 10px 25px rgba(0,0,0,.06);
+    min-width:0;
 
+}
+
+.table-responsive{
+    width:100%;
+    min-width:0;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+.table-responsive > .table{
+    min-width:900px;
 }
 
 .chart-header{
@@ -325,6 +328,7 @@ grid-template-columns:1fr;
 .dashboard-header h2{
 
 font-size:34px;
+
 
 }
 

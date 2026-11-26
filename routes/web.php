@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Admin\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,10 @@ Route::middleware('auth')->group(function () {
         [PengaduanController::class,'adminIndex'])
         ->name('admin.pengaduan.index');
 
+    Route::get('/admin/pengaduan/export/excel',
+        [PengaduanController::class, 'exportExcel'])
+        ->name('admin.pengaduan.export-excel');
+
     /*
     |--------------------------------------------------------------------------
     | Detail
@@ -88,25 +93,33 @@ Route::middleware('auth')->group(function () {
         [PengaduanController::class,'show'])
         ->name('admin.pengaduan.show');
 
+        /*
+|--------------------------------------------------------------------------
+| TERUSKAN PENGADUAN KE KEPALA BAGIAN
+|--------------------------------------------------------------------------
+*/
+
+Route::put('/admin/pengaduan/{pengaduan}/teruskan',
+    [PengaduanController::class, 'teruskan'])
+    ->name('admin.pengaduan.teruskan');
+
+    Route::post('/admin/pengaduan/{pengaduan}/jawab',
+    [PengaduanController::class, 'jawab'])
+    ->name('admin.pengaduan.jawab');
     /*
-    |--------------------------------------------------------------------------
-    | Update Status
-    |--------------------------------------------------------------------------
-    */
-
-    Route::put('/admin/pengaduan/{pengaduan}',
-        [PengaduanController::class,'updateStatus'])
-        ->name('admin.pengaduan.update');
-
     /*
-    |--------------------------------------------------------------------------
-    | Download PDF
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| Download PDF
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/admin/pengaduan/{pengaduan}/pdf',
-        [PengaduanController::class,'downloadPdf'])
-        ->name('admin.pengaduan.pdf');
+Route::get('/admin/pengaduan/{pengaduan}/pdf',
+    [PengaduanController::class, 'downloadPdf'])
+    ->name('admin.pengaduan.pdf');
+
+Route::get('/admin/pengaduan/{pengaduan}/pdf-jawaban',
+    [PengaduanController::class, 'downloadJawabanPdf'])
+    ->name('admin.pengaduan.pdf-jawaban');
 
     /*
     |--------------------------------------------------------------------------
@@ -118,4 +131,34 @@ Route::middleware('auth')->group(function () {
         [AuthController::class,'logout'])
         ->name('logout');
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | KELOLA AKUN KEPALA BAGIAN
+    |--------------------------------------------------------------------------
+    */
+
+Route::get('/admin/users',
+    [UserController::class, 'index'])
+    ->name('admin.users.index');
+
+Route::get('/admin/users/create',
+    [UserController::class, 'create'])
+    ->name('admin.users.create');
+
+Route::post('/admin/users',
+    [UserController::class, 'store'])
+    ->name('admin.users.store');
+
+Route::get('/admin/users/{user}/edit',
+    [UserController::class, 'edit'])
+    ->name('admin.users.edit');
+
+Route::put('/admin/users/{user}',
+    [UserController::class, 'update'])
+    ->name('admin.users.update');
+
+Route::delete('/admin/users/{user}',
+    [UserController::class, 'destroy'])
+    ->name('admin.users.destroy');
 });
