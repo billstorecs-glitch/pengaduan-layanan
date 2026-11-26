@@ -18,17 +18,11 @@ use Illuminate\Support\Facades\Log;
 
 class PengaduanController extends Controller
 {
-    /**
-     * Form Pengaduan
-     */
     public function index()
     {
         return view('pengaduan');
     }
 
-    /**
-     * Simpan Pengaduan
-     */
 public function store(Request $request)
 {
     $request->validate([
@@ -51,12 +45,6 @@ public function store(Request $request)
 
     ]);
 
-    /*
-    |--------------------------------------------------------------------------
-    | KATEGORI
-    |--------------------------------------------------------------------------
-    */
-
     $kategori = $request->kategori;
 
     if (
@@ -66,12 +54,6 @@ public function store(Request $request)
         $kategori = $request->kategori_lainnya;
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | SIMPAN PENGADUAN
-    |--------------------------------------------------------------------------
-    */
 
     $pengaduan = Pengaduan::create([
 
@@ -100,22 +82,10 @@ public function store(Request $request)
     ]);
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | STATUS PENGIRIMAN
-    |--------------------------------------------------------------------------
-    */
-
     $emailBerhasil = false;
 
 
     try {
-
-        /*
-        |--------------------------------------------------------------------------
-        | KIRIM EMAIL
-        |--------------------------------------------------------------------------
-        */
 
         try {
             Mail::to($pengaduan->email)->send(
@@ -130,12 +100,6 @@ public function store(Request $request)
             ]);
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | GENERATE PDF
-        |--------------------------------------------------------------------------
-        */
 
         $pdf = Pdf::loadView(
             'admin.pengaduan.pdf',
@@ -170,12 +134,6 @@ public function store(Request $request)
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | PESAN KE USER
-    |--------------------------------------------------------------------------
-    */
-
     if ($emailBerhasil) {
         return back()->with(
             'success',
@@ -190,15 +148,10 @@ public function store(Request $request)
 }
 
 
-    /**
-     * Data Pengaduan Admin
-     */
 public function adminIndex()
 {
     $query = Pengaduan::query();
 
-    // Admin melihat semua pengaduan.
-    // Kepala bagian hanya melihat pengaduan miliknya.
     if (auth()->user()->role !== 'admin') {
         $query->where('kepala_id', auth()->id());
     }
@@ -275,9 +228,6 @@ public function exportExcel()
 }
 
 
-    /**
-     * Detail
-     */
 public function show(Pengaduan $pengaduan)
 {
     abort_unless(
@@ -365,10 +315,6 @@ public function jawab(Request $request, Pengaduan $pengaduan)
     );
 }
 
-
-    /**
-     * Download PDF
-     */
 
 public function downloadJawabanPdf(Pengaduan $pengaduan)
 {
