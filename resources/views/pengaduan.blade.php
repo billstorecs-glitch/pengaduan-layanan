@@ -74,7 +74,8 @@
 
 </h4>
 
-<form action="{{ route('pengaduan.store') }}"
+<form id="pengaduan-form"
+      action="{{ route('pengaduan.store') }}"
       method="POST"
       enctype="multipart/form-data">
 

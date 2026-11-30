@@ -1,7 +1,7 @@
 
 @extends('layouts.app')
 
-@section('title', 'Login')
+@section('title', 'Login Admin Pengaduan')
 
 @section('content')
 
@@ -13,10 +13,10 @@
 
             <img src="{{ asset('img/logo-bpmsph.jpeg') }}" class="login-logo">
 
-            <h2>Login</h2>
+            <h2>Login Admin Pengaduan</h2>
 
             <p>
-                Sistem Pengaduan Layanan BPMSPH
+                Masuk untuk mengelola Dashboard dan data Pengaduan Layanan BPMSPH
             </p>
 
         </div>
@@ -51,7 +51,6 @@
             @endif
 
             <button class="btn-login" type="submit">
-                <i class="bi bi-box-arrow-in-right"></i>
                 Masuk
             </button>
 

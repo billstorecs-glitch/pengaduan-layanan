@@ -129,3 +129,53 @@
     background:#442063;
 
 }
+
+body.bpmsph-admin-login .login-page{
+    min-height:calc(100vh - 150px);
+    padding:clamp(24px, 5vw, 48px) 20px;
+}
+
+body.bpmsph-admin-login .login-card{
+    width:min(100%, 440px);
+    border:1px solid #E1E9F3;
+    border-radius:14px;
+    padding:clamp(24px, 5vw, 40px);
+    box-shadow:0 14px 36px rgba(37, 76, 125, .12);
+}
+
+body.bpmsph-admin-login .login-logo{
+    width:76px;
+    height:76px;
+    padding:5px;
+    border:1px solid #E1E9F3;
+    border-radius:12px;
+    background:#fff;
+}
+
+body.bpmsph-admin-login .login-header h2{
+    color:#2E65AB;
+    font-size:clamp(22px, 5vw, 27px);
+}
+
+body.bpmsph-admin-login .login-card .form-control{
+    margin-bottom:0;
+}
+
+body.bpmsph-admin-login .login-card .form-control:focus{
+    border-color:#6D9BD1;
+    box-shadow:0 0 0 4px rgba(46, 101, 171, .14);
+}
+
+body.bpmsph-admin-login .password-toggle{
+    border-color:#D7E1EE;
+    color:#2E65AB;
+}
+
+body.bpmsph-admin-login .btn-login{
+    margin-top:8px;
+    background:#2E65AB;
+}
+
+body.bpmsph-admin-login .btn-login:hover{
+    background:#214D87;
+}

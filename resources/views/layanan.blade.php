@@ -1,14 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.home')
 
-@section('title', 'Layanan')
+@section('title', 'Layanan Lainnya | BPMSPH')
 
 @section('content')
 
-<div class="layanan-page">
+<div class="layanan-page portal-services-page">
 
     <div class="page-header">
+        <span class="home-eyebrow">PORTAL LAYANAN</span>
         <h1>Layanan BPMSPH</h1>
-        <p>Pilih layanan yang ingin Anda akses.</p>
+        <p>Akses layanan publik BPMSPH dan kanal layanan resmi yang tersedia.</p>
     </div>
 
     <div class="services-grid">
@@ -142,7 +143,6 @@
     </a>
 
 </div>
-    </div>
 
 </div>
 

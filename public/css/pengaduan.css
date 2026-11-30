@@ -55,7 +55,7 @@
 
     border:1px solid #ddd;
 
-    border-radius:10px;
+    border-radius:8px;
 
     transition:.3s;
 
@@ -99,7 +99,7 @@ input[type=file]{
 
     border:2px dashed #C8A9EA;
 
-    border-radius:12px;
+    border-radius:8px;
 
     background:#FAF7FD;
 
@@ -117,7 +117,7 @@ input[type=file]{
 
     border:none;
 
-    border-radius:10px;
+    border-radius:8px;
 
     font-size:16px;
 
@@ -558,7 +558,7 @@ textarea.form-control{
 
     padding:15px 45px;
 
-    border-radius:12px;
+    border-radius:8px;
 
     font-size:17px;
 

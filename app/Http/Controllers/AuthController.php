@@ -9,6 +9,18 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        if (Auth::check()) {
+            if (Auth::user()->role === 'admin_pakta') {
+                return redirect()->route('pakta.admin.dashboard');
+            }
+
+            if (\in_array(Auth::user()->role, ['admin', 'kepala'], true)) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            abort(403, 'Anda tidak memiliki akses ke login Pengaduan.');
+        }
+
         return view('login');
     }
 
@@ -27,9 +39,23 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
+        if (!\in_array(Auth::user()->role, ['admin', 'kepala'], true)) {
+            Auth::logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors([
+                    'username' => 'Akun ini tidak memiliki akses ke login Pengaduan.'
+                ])
+                ->onlyInput('username');
+        }
+
         $request->session()->regenerate();
 
-    return redirect()->route('admin.pengaduan.index');    }
+        return redirect()->route('admin.dashboard');
+    }
 
     public function logout(Request $request)
     {

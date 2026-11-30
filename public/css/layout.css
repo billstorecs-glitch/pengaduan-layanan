@@ -77,7 +77,7 @@ body{
     width:42px;
     height:42px;
     border:1px solid rgba(255,255,255,.35);
-    border-radius:12px;
+    border-radius:10px;
     background:rgba(255,255,255,.16);
     color:#fff;
     font-size:18px;
@@ -217,7 +217,7 @@ body.sidebar-open #hamburger{
     width:48px;
     height:48px;
     border:1px solid rgba(91,44,131,.12);
-    border-radius:14px;
+    border-radius:10px;
     background:#fff;
     color:var(--primary);
     font-size:22px;
@@ -243,12 +243,74 @@ body.sidebar-open #hamburger{
 
 @media(max-width:1100px){
     .sidebar{
-        transform:translateX(-100%);
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:auto;
+        max-height:100vh;
+        transform:translateY(-100%);
+        overflow-y:auto;
+        border-radius:0 0 18px 18px;
         z-index:1100;
     }
 
+    #hamburger{
+    left:auto;
+    right:16px;
+    }
+
     .sidebar.show{
-        transform:translateX(0);
+        transform:translateY(0);
+    }
+
+    .sidebar-header{
+        flex-direction:row;
+        justify-content:flex-start;
+        gap:12px;
+        padding:12px 70px 12px 16px;
+    }
+
+    .logo-img{
+        width:48px;
+        height:48px;
+        margin:0;
+    }
+
+    .logo-text{
+        text-align:left;
+    }
+
+    .logo-text h5{
+        font-size:17px;
+    }
+
+    .logo-text span{
+        font-size:12px;
+    }
+
+    .sidebar-close-toggle{
+        top:14px;
+        right:16px;
+    }
+
+    .sidebar-menu{
+        padding:5px 12px 16px;
+    }
+
+    .sidebar-menu li{
+        margin:3px 0;
+    }
+
+    .sidebar-menu li a{
+        padding:12px 15px;
+        border-radius:10px;
+    }
+
+    .sidebar-menu li.active a,
+    .sidebar-menu li a:hover{
+        border-left:0;
+        background:rgba(255,255,255,.18);
     }
 
     .main-content,
@@ -262,18 +324,74 @@ body.sidebar-open #hamburger{
         display:block;
         position:fixed;
         inset:0;
-        background:rgba(17, 24, 39, .48);
+        background:rgba(17,24,39,.48);
         z-index:1090;
     }
-
 }
 
 @media(max-width:420px){
     #hamburger{
         top:calc(12px + env(safe-area-inset-top));
-        left:12px;
+        left:auto;
+        right:12px;
         width:44px;
         height:44px;
+    }
+}
+
+@media(max-width:1100px){
+    .bpmsph-portal .sidebar{
+        width:min(100%, 460px);
+        max-height:100dvh;
+        overflow-y:auto;
+    }
+
+    .bpmsph-portal .sidebar-menu{
+        display:flex;
+        align-items:stretch;
+        justify-content:space-between;
+        gap:4px;
+        padding:6px 12px 14px;
+    }
+
+    .bpmsph-portal .sidebar-menu li{
+        flex:1 1 0;
+        min-width:0;
+        margin:0;
+    }
+
+    .bpmsph-portal .sidebar-menu li a{
+        min-height:62px;
+        flex-direction:column;
+        justify-content:center;
+        gap:5px;
+        padding:9px 5px;
+        border-radius:10px;
+        font-size:12px;
+        text-align:center;
+        white-space:nowrap;
+    }
+
+    .bpmsph-portal .sidebar-menu i{
+        font-size:18px;
+    }
+
+    .bpmsph-portal .sidebar-menu li.active a,
+    .bpmsph-portal .sidebar-menu li a:hover{
+        border-left:0;
+        background:rgba(255,255,255,.18);
+    }
+}
+
+@media(max-width:360px){
+    .bpmsph-portal .sidebar-menu{
+        gap:2px;
+        padding-right:8px;
+        padding-left:8px;
+    }
+
+    .bpmsph-portal .sidebar-menu li a{
+        font-size:11px;
     }
 }
 

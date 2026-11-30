@@ -1,0 +1,49 @@
+:root {
+    --bpmsph-purple: #5B2C83;
+    --bpmsph-purple-dark: #442063;
+    --bpmsph-purple-light: #8E5FC3;
+    --bpmsph-background: #F7F3FC;
+    --bpmsph-white: #ffffff;
+    --bpmsph-text: #2D2342;
+    --bpmsph-radius: 10px;
+    --bpmsph-shadow: 0 10px 25px rgba(91, 44, 131, .12);
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body.bpmsph-public-theme {
+    --blue: #2E65AB;
+    --bg: #F2F6FC;
+    --text: #293544;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body.bpmsph-portal {
+    --primary: var(--bpmsph-purple);
+    --primary-dark: var(--bpmsph-purple-dark);
+    --primary-light: var(--bpmsph-purple-light);
+    --background: var(--bpmsph-background);
+    --white: var(--bpmsph-white);
+    --text: var(--bpmsph-text);
+    background: var(--bpmsph-background);
+    color: var(--bpmsph-text);
+}
+
+body.bpmsph-pakta {
+    --bpmsph-background: #F2F6FC;
+    --bpmsph-text: #293544;
+    background: #F2F6FC;
+    color: #293544;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(91, 44, 131, .4);
+    outline-offset: 3px;
+}
+
+body.bpmsph-pakta :focus-visible {
+    outline-color: rgba(46, 101, 171, .4);
+}
