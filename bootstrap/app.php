@@ -17,9 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ]);
 
     $middleware->redirectGuestsTo(
-        fn (Request $request) => $request->is('pakta/admin/*')
-            ? route('pakta.admin.login')
-            : route('login')
+        fn (Request $request) => route('admin.login')
     );
 })
     ->withExceptions(function (Exceptions $exceptions): void {

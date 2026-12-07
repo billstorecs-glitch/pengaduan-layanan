@@ -15,6 +15,30 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_PENGADUAN_ADMIN = 'admin_pengaduan';
+    public const ROLE_PAKTA_ADMIN = 'admin_pakta';
+    public const ROLE_KEPALA = 'kepala';
+
+public function isSuperAdmin(): bool
+{
+    return $this->role === self::ROLE_SUPER_ADMIN;
+}
+
+public function isPengaduanAdmin(): bool
+{
+    return in_array($this->role, [
+        self::ROLE_SUPER_ADMIN,
+        self::ROLE_PENGADUAN_ADMIN,
+    ], true);
+}
+
+public function isPaktaAdmin(): bool
+{
+    return $this->isSuperAdmin()
+        || $this->role === self::ROLE_PAKTA_ADMIN;
+}
+
     protected function casts(): array
     {
         return [

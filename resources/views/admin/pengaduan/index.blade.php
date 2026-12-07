@@ -13,8 +13,8 @@
                 Daftar seluruh pengaduan yang telah dikirim pengguna.
             </p>
         </div>
-        @if(auth()->user()->role === 'admin')
-            <a href="{{ route('admin.pengaduan.export-excel') }}" class="btn btn-success">
+        @if(auth()->user()->isPengaduanAdmin())
+            <a href="{{ route('admin.pengaduan.export-excel') }}" class="btn btn-primary">
                 <i class="bi bi-file-earmark-spreadsheet"></i>
                 Unduh Excel
             </a>

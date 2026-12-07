@@ -131,41 +131,41 @@
 
 .card-icon.blue{
 
-    background:#E8F0FF;
+    background:#EAF3FC;
 
-    color:#2563EB;
+    color:#0B4F9E;
 
 }
 
 .card-icon.orange{
 
-    background:#FFF3E2;
+    background:#DCEBFA;
 
-    color:#D97706;
+    color:#2E65AB;
 
 }
 
 .card-icon.green{
 
-    background:#E9FBEF;
+    background:#C7DEF6;
 
-    color:#16A34A;
+    color:#214D87;
 
 }
 
 .card-icon.purple{
 
-    background:#F2E8FF;
+    background:#EAF3FC;
 
-    color:#7C3AED;
+    color:#0B4F9E;
 
 }
 
 .badge-up{
 
-    background:#E9FBEF;
+    background:#EAF3FC;
 
-    color:#16A34A;
+    color:#0B4F9E;
 
     padding:5px 12px;
 
@@ -274,11 +274,9 @@
 ========================== */
 
 canvas{
-
-    width:100%!important;
-
-    height:330px!important;
-
+    width:100%;
+    height:auto;
+    display:block;
 }
 
 /* ==========================
@@ -332,4 +330,17 @@ font-size:34px;
 
 }
 
+}
+/* BATASI TINGGI GRAFIK DASHBOARD PENGADUAN */
+.chart-card{
+    position:relative;
+    min-width:0;
+}
+
+.chart-card #chartBulanan,
+.chart-card #chartKategori{
+    display:block;
+    width:100% !important;
+    height:280px !important;
+    max-height:280px;
 }

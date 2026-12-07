@@ -1,0 +1,271 @@
+:root {
+    --admin-shell-primary: #2E65AB;
+    --admin-shell-primary-dark: #214D87;
+    --admin-shell-sidebar-width: 270px;
+}
+
+.admin-pakta {
+    min-width: 320px;
+    overflow-x: hidden;
+}
+
+.admin-pakta .admin-shell-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-pakta .admin-shell-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    width: var(--admin-shell-sidebar-width);
+    height: 100vh;
+    padding: 0 0 16px;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--admin-shell-primary), var(--admin-shell-primary-dark));
+    color: #fff;
+    font-family: 'Segoe UI', sans-serif;
+    transition: transform .3s ease;
+}
+
+.admin-pakta .admin-shell-sidebar.close {
+    transform: translateX(-100%);
+}
+
+.admin-pakta .admin-shell-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    text-align: left;
+}
+
+.admin-pakta .admin-shell-brand > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-shell-close-toggle {
+    display: none;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.admin-shell-close-toggle:hover {
+    background: rgba(255, 255, 255, .28);
+}
+
+.admin-shell-close-toggle:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.admin-pakta .admin-shell-brand img {
+    display: block;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: contain;
+}
+
+.admin-pakta .admin-shell-brand span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #fff;
+}
+
+.admin-pakta .admin-shell-brand strong {
+    font-size: 17px;
+    line-height: 1.2;
+}
+
+.admin-pakta .admin-shell-brand small {
+    color: #dceaff;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.admin-pakta .admin-shell-label {
+    padding: 10px 24px 6px;
+    color: rgba(255, 255, 255, .6);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.admin-pakta .admin-shell-menu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 8px 12px;
+}
+
+.admin-pakta .admin-shell-menu a:last-child {
+    margin-top: auto;
+}
+
+.admin-pakta .admin-shell-menu a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 46px;
+    padding: 12px 15px;
+    border-radius: 9px;
+    color: rgba(255, 255, 255, .88);
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+.admin-pakta .admin-shell-menu a:hover,
+.admin-pakta .admin-shell-menu a.is-active {
+    background: rgba(255, 255, 255, .15);
+    color: #fff;
+}
+
+.admin-pakta .admin-shell-menu a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.admin-pakta .admin-shell-menu a i {
+    flex: 0 0 20px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.admin-pakta .admin-shell-main {
+    flex: 1;
+    width: calc(100% - var(--admin-shell-sidebar-width));
+    min-width: 0;
+    margin-left: var(--admin-shell-sidebar-width);
+    transition: margin-left .3s ease, width .3s ease;
+}
+
+.admin-pakta .admin-shell-main.full {
+    width: 100%;
+    margin-left: 0;
+}
+
+
+.admin-shell-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    left: auto;
+    z-index: 1201;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(46, 101, 171, .12);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(45, 35, 66, .2);
+    color: var(--admin-shell-primary);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.admin-shell-toggle:focus-visible {
+    outline: 3px solid #a8c9f0;
+    outline-offset: 3px;
+}
+
+.admin-shell-backdrop {
+    display: none;
+}
+
+@media (max-width: 420px) {
+    .admin-shell-toggle {
+        top: calc(12px + env(safe-area-inset-top));
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (min-width: 1101px) {
+    .admin-pakta .admin-shell-sidebar {
+        width: 270px;
+        transform: translateX(0);
+    }
+
+    .admin-pakta .admin-shell-main {
+        width: calc(100% - 270px);
+        margin-left: 270px;
+    }
+
+    .admin-shell-toggle {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    .admin-shell-toggle {
+        display: inline-flex;
+    }
+
+    .admin-shell-toggle[aria-expanded="true"] {
+        display: none;
+    }
+
+    .admin-shell-close-toggle {
+        display: inline-flex;
+    }
+
+    .admin-pakta .admin-shell-sidebar {
+        top: 0;
+        right: auto;
+        bottom: 0;
+        left: 0;
+        width: min(280px, 85vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        padding: 0 0 16px;
+        overflow-y: auto;
+        border-radius: 0;
+        transform: translateX(-100%);
+        z-index: 1300;
+    }
+
+    .admin-pakta .admin-shell-sidebar.show {
+        transform: translateX(0);
+    }
+
+    .admin-pakta .admin-shell-main,
+    .admin-pakta .admin-shell-main.full {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .admin-shell-backdrop.show {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: rgba(17, 24, 39, .48);
+    }
+}

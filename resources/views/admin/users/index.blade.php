@@ -1,15 +1,15 @@
 
 @extends('layouts.admin')
 
-@section('title', 'Kelola Akun Kepala Bagian')
+@section('title', 'Kelola Akun')
 
 @section('content')
 <div class="dashboard-container">
 
     <div class="dashboard-header">
         <div>
-            <h2>Kelola Akun Kepala Bagian</h2>
-            <p class="text-muted">Daftar username akun kepala bagian.</p>
+            <h2>Kelola Akun</h2>
+            <p class="text-muted">Kelola akun administrator dan kepala bagian.</p>
         </div>
 
         <a href="{{ route('admin.users.create') }}" class="btn btn-primary">
@@ -31,7 +31,9 @@
                 <thead>
                     <tr>
                         <th>No</th>
+                        <th>Nama</th>
                         <th>Username</th>
+                        <th>Role</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -40,10 +42,20 @@
                     @forelse($users as $user)
                         <tr>
                             <td>{{ $users->firstItem() + $loop->index }}</td>
+                            <td>{{ $user->name ?: '—' }}</td>
                             <td>{{ $user->username }}</td>
                             <td>
+                                @switch($user->role)
+                                    @case('super_admin') Super Admin @break
+                                    @case('admin_pengaduan') Admin Pengaduan @break
+                                    @case('admin_pakta') Admin Pakta @break
+                                    @case('kepala') Kepala Bagian @break
+                                    @default {{ $user->role }}
+                                @endswitch
+                            </td>
+                            <td>
                                 <a href="{{ route('admin.users.edit', $user->id) }}"
-                                   class="btn btn-warning btn-sm">
+                                   class="btn btn-primary btn-sm">
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
@@ -56,7 +68,7 @@
                                     @csrf
                                     @method('DELETE')
 
-                                    <button type="submit" class="btn btn-danger btn-sm">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
@@ -64,8 +76,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" class="text-center">
-                                Belum ada akun kepala bagian.
+                            <td colspan="5" class="text-center">
+                                Belum ada akun.
                             </td>
                         </tr>
                     @endforelse

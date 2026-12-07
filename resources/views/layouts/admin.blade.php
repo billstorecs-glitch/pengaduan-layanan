@@ -12,9 +12,9 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('css/layout.css') }}?v={{ filemtime(public_path('css/layout.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin/dashboard.css') }}?v={{ filemtime(public_path('css/admin/dashboard.css')) }}">
+@stack('styles')
 </head>
 
 <body>
@@ -31,66 +31,123 @@
 
             <h3>BPMSPH</h3>
 
-            <p>Admin Pengaduan</p>
+        <p>
+    @if(auth()->user()->isSuperAdmin())
+        Super Admin
+    @elseif(auth()->user()->role === 'admin_pengaduan')
+    Admin Pengaduan
+    @elseif(auth()->user()->role === 'admin_pakta')
+        Admin Pakta Integritas
+@elseif(auth()->user()->role === 'kepala')
+    {{ \Illuminate\Support\Str::title(auth()->user()->username) }}
+        Admin
+    @endif
+</p>
+
 
         </div>
 
+        <button type="button" class="sidebar-close-toggle" aria-label="Tutup menu">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
     </div>
 
-    <ul class="sidebar-menu">
+   <ul class="sidebar-menu">
 
-        <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+{{-- Dashboard utama --}}
+@if(auth()->user()->isSuperAdmin() || auth()->user()->isPengaduanAdmin() || auth()->user()->role === 'kepala')
+    <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+        <a href="{{ route('admin.dashboard') }}">
+            <i class="bi bi-grid-fill"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+@endif
 
-            <a href="{{ route('admin.dashboard') }}">
+{{-- Data Pengaduan --}}
+@if(auth()->user()->isPengaduanAdmin() || auth()->user()->role === 'kepala')
+    <li class="{{ request()->routeIs('admin.pengaduan*') ? 'active' : '' }}">
+        <a href="{{ route('admin.pengaduan.index') }}">
+            <i class="bi bi-file-earmark-text-fill"></i>
+            <span>Data Pengaduan</span>
+        </a>
+    </li>
+@endif
 
-                <i class="bi bi-grid-fill"></i>
+{{-- Dashboard khusus Admin Pakta --}}
+@if(auth()->user()->role === 'admin_pakta')
+    <li class="{{ request()->routeIs('pakta.admin.dashboard') ? 'active' : '' }}">
+        <a href="{{ route('pakta.admin.dashboard') }}">
+            <i class="bi bi-grid-fill"></i>
+            <span>Dashboard</span>
+        </a>
+    </li>
+@endif
 
-                <span>Dashboard</span>
+    {{-- Pengisi Pakta: Super Admin dan Admin Pakta --}}
+    @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin_pakta')
+    <li class="{{ request()->routeIs('pakta.admin.pengisi-pakta', 'pakta.admin.pakta.penilaian') ? 'active' : '' }}">
+        <a href="{{ route('pakta.admin.pengisi-pakta') }}">
+            <i class="bi bi-file-earmark-check"></i>
+            <span>Pengisi Pakta</span>
+        </a>
+    </li>
+    @endif
 
-            </a>
+    {{-- Kelola Akun: Super Admin --}}
+    @if(auth()->user()->isSuperAdmin())
+    <li class="{{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+        <a href="{{ route('admin.users.index') }}">
+            <i class="bi bi-people-fill"></i>
+            <span>Kelola Akun</span>
+        </a>
+    </li>
+    <li class="{{ request()->routeIs('admin.form-options.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.form-options.index') }}">
+            <i class="bi bi-list-check"></i>
+            <span>Data Kategori dan Kepentingan</span>
+        </a>
+    </li>
+    <li class="{{ request()->routeIs('admin.website.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.website.contents.index') }}">
+            <i class="bi bi-globe"></i>
+            <span>Kelola Website</span>
+        </a>
+    </li>
+    @endif
+    {{-- Menu Admin Pengaduan --}}
+@if(auth()->user()->role === 'admin_pengaduan')
+    <li class="{{ request()->routeIs('admin.form-options.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.form-options.index') }}">
+            <i class="bi bi-list-check"></i>
+            <span>Kelola Kategori Pengaduan</span>
+        </a>
+    </li>
+@endif
 
-        </li>
-
-<li class="{{ request()->routeIs('admin.pengaduan*') ? 'active' : '' }}">
-
-    <a href="{{ route('admin.pengaduan.index') }}">
-
-        <i class="bi bi-file-earmark-text-fill"></i>
-
-        <span>Data Pengaduan</span>
-
-    </a>
-
-</li>
-
-@if(auth()->user()->role === 'admin')
-<li class="{{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-    <a href="{{ route('admin.users.index') }}">
-        <i class="bi bi-people-fill"></i>
-        <span>Kelola Akun</span>
-    </a>
-</li>
+{{-- Menu Admin Pakta --}}
+@if(auth()->user()->role === 'admin_pakta')
+    <li class="{{ request()->routeIs('admin.form-options.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.form-options.index') }}">
+            <i class="bi bi-list-check"></i>
+            <span>Kelola Kepentingan Pakta</span>
+        </a>
+    </li>
 @endif
 
 </ul>
 
-<li class="logout-item">
-
-<form action="{{ route('logout') }}" method="POST">
-
-    @csrf
-
-    <button class="logout-btn">
-
+<div class="logout-item">
+<a href="{{ auth()->user()->role === 'admin_pakta' ? route('pakta.admin.logout.confirm') : route('logout.confirm') }}"
+   @class(['logout-btn', 'active' => request()->routeIs('logout.confirm', 'pakta.admin.logout.confirm')])>
         <i class="bi bi-box-arrow-right"></i>
 
         <span>Logout</span>
 
-    </button>
+</a>
 
-</form>
-
-</li>
+</div>
 
 </div>
 
@@ -118,56 +175,89 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const sidebar = document.getElementById('sidebar');
     const main = document.getElementById('mainContent');
     const hamburger = document.getElementById('hamburger');
     const backdrop = document.getElementById('sidebarBackdrop');
-    const overlayBreakpoint = window.matchMedia('(max-width: 1100px)');
+    const closeToggle = document.querySelector('.sidebar-close-toggle');
 
-    function closeOverlaySidebar() {
+    const isMobile = window.matchMedia('(max-width: 1100px)');
+
+    if (!sidebar || !main || !hamburger || !backdrop) return;
+
+    function setIcon(isOpen) {
+        const icon = hamburger.querySelector('i');
+
+        if (icon) {
+            icon.className = isOpen ? 'bi bi-x-lg' : 'bi bi-list';
+        }
+
+        hamburger.setAttribute('aria-expanded', String(isOpen));
+        hamburger.setAttribute(
+            'aria-label',
+            isOpen ? 'Tutup menu' : 'Buka menu'
+        );
+    }
+
+    function openSidebar() {
+        sidebar.classList.add('show');
+        backdrop.classList.add('show');
+        setIcon(true);
+    }
+
+    function closeSidebar() {
         sidebar.classList.remove('show');
         backdrop.classList.remove('show');
-        hamburger.setAttribute('aria-expanded', 'false');
+        setIcon(false);
+    }
+
+    function toggleSidebar() {
+        if (!isMobile.matches) return;
+
+        const isOpen = sidebar.classList.contains('show');
+
+        if (isOpen) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
     }
 
     hamburger.setAttribute('aria-controls', 'sidebar');
-    hamburger.setAttribute('aria-expanded', 'false');
 
-    hamburger.addEventListener('click', function () {
-        if (overlayBreakpoint.matches) {
-            const isOpen = sidebar.classList.toggle('show');
-            backdrop.classList.toggle('show', isOpen);
-            hamburger.setAttribute('aria-expanded', String(isOpen));
-        } else {
-            const isClosed = sidebar.classList.toggle('close');
-            main.classList.toggle('full', isClosed);
-            hamburger.setAttribute('aria-expanded', String(!isClosed));
-        }
-    });
+    hamburger.addEventListener('click', toggleSidebar);
 
-    backdrop.addEventListener('click', closeOverlaySidebar);
+    backdrop.addEventListener('click', closeSidebar);
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && overlayBreakpoint.matches) {
-            closeOverlaySidebar();
-        }
-    });
-
-    overlayBreakpoint.addEventListener('change', function () {
-        sidebar.classList.remove('close', 'show');
-        main.classList.remove('full');
-        backdrop.classList.remove('show');
-        hamburger.setAttribute('aria-expanded', 'false');
-    });
-
-    if (overlayBreakpoint.matches) {
-        sidebar.classList.remove('close');
-        main.classList.remove('full');
+    if (closeToggle) {
+        closeToggle.addEventListener('click', closeSidebar);
     }
 
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && isMobile.matches) {
+            closeSidebar();
+        }
+    });
+
+    function updateLayout() {
+        closeSidebar();
+
+        if (isMobile.matches) {
+            sidebar.classList.remove('close');
+            main.classList.remove('full');
+        } else {
+            sidebar.classList.remove('show', 'close');
+            main.classList.remove('full');
+        }
+    }
+
+    isMobile.addEventListener('change', updateLayout);
+
+    updateLayout();
 });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 @stack('scripts')
 

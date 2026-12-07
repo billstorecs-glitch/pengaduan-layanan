@@ -26,7 +26,7 @@
 
     padding:40px;
 
-    box-shadow:0 15px 35px rgba(91,44,131,.15);
+    box-shadow:0 15px 35px rgba(33,77,135,.15);
 
 }
 
@@ -52,7 +52,7 @@
 
 .login-header h2{
 
-    color:#5B2C83;
+    color:#2E65AB;
 
     font-weight:700;
 
@@ -98,9 +98,9 @@
 
     outline:none;
 
-    border-color:#8E5FC3;
+    border-color:#4777B8;
 
-    box-shadow:0 0 0 4px rgba(142,95,195,.15);
+    box-shadow:0 0 0 4px rgba(71,119,184,.15);
 
 }
 
@@ -110,7 +110,7 @@
 
     padding:14px;
 
-    background:#5B2C83;
+    background:#2E65AB;
 
     color:white;
 
@@ -126,7 +126,7 @@
 
 .btn-login:hover{
 
-    background:#442063;
+    background:#214D87;
 
 }
 

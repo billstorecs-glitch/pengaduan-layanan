@@ -11,7 +11,7 @@ class UserController extends Controller
     private function cekAdmin()
     {
         abort_unless(
-            auth()->check() && auth()->user()->role === 'admin',
+            auth()->check() && auth()->user()->isSuperAdmin(),
             403
         );
     }
@@ -20,8 +20,7 @@ class UserController extends Controller
     {
         $this->cekAdmin();
 
-        $users = User::where('role', 'kepala')
-            ->latest()
+        $users = User::latest()
             ->paginate(10);
 
         return view('admin.users.index', compact('users'));
@@ -39,26 +38,27 @@ class UserController extends Controller
         $this->cekAdmin();
 
         $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'unique:users,username'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+           'role' => ['required', 'in:super_admin,admin_pengaduan,admin_pakta,kepala'],
         ]);
 
         User::create([
+            'name' => $validated['name'] ?: $validated['username'],
             'username' => $validated['username'],
             'password' => $validated['password'],
-            'role' => 'kepala',
+            'role' => $validated['role'],
         ]);
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'Akun kepala bagian berhasil ditambahkan.');
+            ->with('success', 'Akun berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
         $this->cekAdmin();
-
-        abort_unless($user->role === 'kepala', 404);
 
         return view('admin.users.edit', compact('user'));
     }
@@ -67,9 +67,8 @@ class UserController extends Controller
     {
         $this->cekAdmin();
 
-        abort_unless($user->role === 'kepala', 404);
-
         $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:255'],
             'username' => [
                 'required',
                 'string',
@@ -77,9 +76,38 @@ class UserController extends Controller
                 'unique:users,username,' . $user->id,
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', 'in:super_admin,admin_pengaduan,admin_pakta,kepala'],
         ]);
 
+        if ($user->isSuperAdmin() && $user->id === auth()->id() && $validated['role'] !== $user->role) {
+            return back()
+                ->withInput()
+                ->withErrors(['role' => 'Anda tidak dapat mengubah role akun yang sedang digunakan.']);
+        }
+
+        if (
+            $user->role === User::ROLE_KEPALA &&
+            $user->pengaduanDiterima()->exists() &&
+            $validated['role'] !== User::ROLE_KEPALA
+        ) {
+            return back()
+                ->withInput()
+                ->withErrors(['role' => 'Role tidak dapat diubah karena akun ini masih menangani pengaduan.']);
+        }
+
+        if (
+    $user->isSuperAdmin() &&
+    $validated['role'] !== User::ROLE_SUPER_ADMIN &&
+    User::where('role', User::ROLE_SUPER_ADMIN)->count() <= 1
+) {
+            return back()
+                ->withInput()
+                ->withErrors(['role' => 'Tidak dapat mengubah role Super Admin terakhir.']);
+        }
+
+        $user->name = $validated['name'] ?: $validated['username'];
         $user->username = $validated['username'];
+        $user->role = $validated['role'];
 
         if (!empty($validated['password'])) {
             $user->password = $validated['password'];
@@ -89,14 +117,23 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'Akun kepala bagian berhasil diperbarui.');
+            ->with('success', 'Akun berhasil diperbarui.');
     }
 
-    public function destroy(User $user)
+        public function destroy(User $user)
     {
         $this->cekAdmin();
 
-        abort_unless($user->role === 'kepala', 404);
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun yang sedang digunakan.');
+        }
+
+        if (
+            $user->isSuperAdmin() &&
+            User::where('role', User::ROLE_SUPER_ADMIN)->count() <= 1
+        ) {
+            return back()->with('error', 'Tidak dapat menghapus Super Admin terakhir.');
+        }
 
         if ($user->pengaduanDiterima()->exists()) {
             return back()->with(
@@ -109,6 +146,6 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'Akun kepala bagian berhasil dihapus.');
+            ->with('success', 'Akun berhasil dihapus.');
     }
 }

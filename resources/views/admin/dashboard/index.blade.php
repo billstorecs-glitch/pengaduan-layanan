@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Admin — Pakta Integritas BPMSPH</title>
+@extends('layouts.admin')
+
+@section('title', 'Dashboard Pakta Integritas')
+
+@push('styles')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/admin-navbar.css') }}">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
 <style>
   :root{
     --blue-900:#0B3D78;
@@ -19,16 +17,16 @@
     --ink:#132038;
     --muted:#5B6B84;
     --border:#DCE7F5;
-    --green:#17A673;
-    --green-bg:#E7F7F1;
-    --amber:#C9852B;
-    --amber-bg:#FBF1E3;
-    --purple:#7C5CBF;
-    --purple-bg:#F1EDFB;
-    --pink:#D1477A;
-    --pink-bg:#FBEAF1;
-    --teal:#1A8E8E;
-    --teal-bg:#E7F6F6;
+    --green:#0B4F9E;
+    --green-bg:#EAF3FC;
+    --amber:#4777B8;
+    --amber-bg:#DCEBFA;
+    --purple:#214D87;
+    --purple-bg:#EAF3FC;
+    --pink:#2E65AB;
+    --pink-bg:#DCEBFA;
+    --teal:#2E7DD1;
+    --teal-bg:#EAF3FC;
     --radius:14px;
     --shadow: 0 1px 2px rgba(11,63,120,0.06), 0 8px 24px -12px rgba(11,63,120,0.18);
   }
@@ -42,67 +40,17 @@
   }
   .layout{ display:flex; min-height:100vh; }
 
-  .sidebar{
-    width:248px;
-    flex-shrink:0;
-    background:linear-gradient(180deg,var(--blue-900),var(--blue-700) 60%);
-    color:var(--white);
-    display:flex;
-    flex-direction:column;
-    padding:26px 18px;
-    position:sticky;
-    top:0;
-    height:100vh;
-  }
-  .brand{ display:flex; align-items:center; gap:10px; padding:0 6px 26px; }
-  .logo-box{
-    width:38px; height:38px;
-    border:2px solid rgba(255,255,255,0.55);
-    border-radius:10px;
-    overflow:hidden;
-    flex-shrink:0;
-    background:#fff;
+.pakta-dashboard-content .topbar{
     display:flex;
     align-items:center;
-    justify-content:center;
-  }
-  .logo-box img{
+    justify-content:space-between;
+    margin-bottom:26px;
+    gap:20px;
+    position:static;
     width:100%;
-    height:100%;
-    object-fit:contain;
-    display:block;
-  }
-  .brand-text{ line-height:1.2; }
-  .brand-text .name{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14.5px; }
-  .brand-text .sub{ font-size:11px; color:rgba(255,255,255,0.65); letter-spacing:.02em; }
-
-  .nav{ display:flex; flex-direction:column; gap:3px; margin-top:8px; }
-  .nav a{
-    display:flex; align-items:center; gap:11px;
-    padding:10px 12px; border-radius:10px;
-    color:rgba(255,255,255,0.78);
-    text-decoration:none; font-size:13.5px; font-weight:500;
-    transition:background .15s ease, color .15s ease;
-  }
-  .nav a svg{ width:17px; height:17px; opacity:.9; flex-shrink:0; }
-  .nav a:hover{ background:rgba(255,255,255,0.12); color:var(--white); }
-  .nav a.active{ background:rgba(255,255,255,0.15); color:var(--white); font-weight:600; }
-  .nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:rgba(255,255,255,0.4); margin:18px 12px 6px; }
-
-  .sidebar-foot{
-    margin-top:auto; padding:14px 12px; border-radius:12px;
-    background:rgba(255,255,255,0.07);
-    font-size:11.5px; color:rgba(255,255,255,0.7); line-height:1.5;
-  }
-
-  .main{ flex:1; min-width:0; padding:26px 34px 60px; }
-
-  .topbar{
-    display:flex; align-items:center; justify-content:space-between;
-    margin-bottom:26px; gap:20px;
-  }
-  .topbar h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 3px; }
-  .topbar .desc{ font-size:13px; color:var(--muted); margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+}
+  .pakta-dashboard-content .topbar h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 3px; }
+  .pakta-dashboard-content .topbar .desc{ font-size:13px; color:var(--muted); margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .admin-chip{
     display:flex; align-items:center; gap:10px;
     background:var(--white); border:1px solid var(--border);
@@ -151,9 +99,26 @@
   }
   .tabs button:hover:not(.active){ background:rgba(11,79,158,0.08); color:var(--blue-700); }
   .tabs button.active{ background:var(--blue-700); color:var(--white); }
-  .chart-wrap{ height:230px; }
-  .chart-wrap.small{ height:210px; }
-  .score-chart-wrap{ height:300px; }
+.chart-wrap,
+.chart-wrap.small,
+.score-chart-wrap{
+    position: relative;
+    width: 100%;
+    height: 220px;
+    min-height: 220px;
+    max-height: 220px;
+    overflow: hidden;
+    flex: 0 0 220px;
+}
+
+.chart-wrap canvas,
+.chart-wrap.small canvas,
+.score-chart-wrap canvas{
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
   .score-summary{ margin:12px 0 0; font-size:13px; font-weight:600; color:var(--blue-700); }
   .score-summary.empty{ font-weight:400; color:var(--muted); }
 
@@ -204,8 +169,6 @@
     .stats{ grid-template-columns:repeat(2,1fr); }
   }
   @media (max-width: 760px){
-    .main{ padding:16px 12px 32px; }
-    .main > *{ width:100%; max-width:100%; min-width:0; }
     .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
     .stat-card{ min-width:0; padding:14px 12px; }
     .stat-card .val{ font-size:22px; overflow-wrap:anywhere; }
@@ -216,25 +179,49 @@
     .panel-head{ flex-wrap:wrap; }
     .tabs{ max-width:100%; }
     .tabs button{ padding:6px 8px; font-size:10.5px; }
-    .chart-wrap, .chart-wrap.small{ width:100%; min-width:0; height:210px; }
-    .score-chart-wrap{ height:280px; }
+    .chart-wrap, .chart-wrap.small{ width:100%; min-width:0; height:220px; }
+    .score-chart-wrap{ height:220px; }
     .table-scroll{ width:100%; max-width:100%; overflow-x:auto; }
-    .topbar{ align-items:flex-start; flex-wrap:wrap; gap:12px; }
-    .topbar h1{ font-size:18px; }
+    .pakta-dashboard-content .topbar{ align-items:flex-start; flex-wrap:wrap; gap:12px; }
+    .pakta-dashboard-content .topbar h1{ font-size:18px; }
   }
 
   @media (max-width: 380px){
     .stats{ grid-template-columns:minmax(0,1fr); }
     .admin-chip{ padding-right:10px; }
   }
+
+  /* Mobile: stack stats & panels vertically */
+  @media (max-width: 760px){
+    .stats{
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .panels{
+      grid-template-columns:1fr !important;
+      gap:12px;
+    }
+    .panel{
+      padding:16px 14px;
+    }
+    .chart-wrap,
+    .chart-wrap.small,
+    .score-chart-wrap{
+      height:240px;
+    }
+    .stat-card{
+      padding:16px 14px 14px;
+    }
+    .stat-card .val{
+      font-size:24px;
+    }
+  }
 </style>
-</head>
-<body>
-@include('admin.layouts.navbar')
-<div class="layout">
+@endpush
 
-  <main class="main">
+@section('content')
 
+<div class="pakta-dashboard-content">
     <div class="topbar">
       <div>
         <h1>Dashboard Admin</h1>
@@ -358,9 +345,12 @@
     </div>
 
 
-  </main>
 </div>
 
+@endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 Chart.defaults.font.family = "'Inter', sans-serif";
 Chart.defaults.color = '#5B6B84';
@@ -371,19 +361,19 @@ const COLORS = {
   blue500:'#2E7DD1',
   blue300:'#7FB2E8',
   blue100:'#C7DEF6',
-  purple:'#7C5CBF',
-  amber:'#C9852B',
-  pink:'#D1477A'
+  purple:'#214D87',
+  amber:'#4777B8',
+  pink:'#2E65AB'
 };
 
 const ADMIN_STATS_URL = "{{ route('pakta.admin.dashboard.stats') }}";
 const KEPENTINGAN = [
   { label:'Pengguna Jasa Pengujian', color: COLORS.blue700, bg: '#EAF3FC' },
   { label:'Penyedia Barang/Jasa', color: COLORS.blue500, bg: '#fcc204' },
-  { label:'Magang/PKL', color: '#000000', bg: '#E7F7F1' },
-  { label:'Pengguna Sewa Gedung', color: COLORS.purple, bg: '#F1EDFB' },
-  { label:'Auditor', color: COLORS.amber, bg: '#FBF1E3' },
-  { label:'Pengguna Jasa Uji Profesi', color: COLORS.pink, bg: '#FBEAF1' }
+  { label:'Magang/PKL', color: COLORS.blue500, bg: '#EAF3FC' },
+  { label:'Pengguna Sewa Gedung', color: COLORS.purple, bg: '#EAF3FC' },
+  { label:'Auditor', color: COLORS.amber, bg: '#DCEBFA' },
+  { label:'Pengguna Jasa Uji Profesi', color: COLORS.pink, bg: '#EAF3FC' }
 ];
 const KEPENTINGAN_MAP = KEPENTINGAN.reduce((acc, item) => {
   acc[item.label] = item;
@@ -439,7 +429,7 @@ function transformLatestRows(rows) {
 document.addEventListener('DOMContentLoaded', () => {
   initCharts();
   fetchStats();
-  setInterval(fetchStats, 10000);
+  setInterval(fetchStats, 15000);
 
   const tabButtons = document.querySelectorAll('#tabsKunjungan button');
   tabButtons.forEach(btn => {
@@ -526,7 +516,7 @@ function initCharts() {
       animation: { duration: 400 },
       interaction: { intersect: false, mode: 'index' },
       plugins: { legend: { display: false }, tooltip: { backgroundColor: COLORS.blue900, padding: 10, cornerRadius: 10 } },
-      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { beginAtZero: true, grid: { color: '#EAF3FC' } } }
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 8, autoSkip: true } }, y: { beginAtZero: true, grid: { color: '#EAF3FC' } } }
     }
   });
 
@@ -539,7 +529,7 @@ function initCharts() {
   chartTren = new Chart(document.getElementById('chartTren'), {
     type: 'bar',
     data: { labels: [], datasets: [ { label: 'Pengunjung', data: [], backgroundColor: COLORS.blue100, borderRadius: 6, maxBarThickness: 34 }, { label: 'Pengisi Pakta', data: [], backgroundColor: COLORS.blue700, borderRadius: 6, maxBarThickness: 34 } ] },
-    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { backgroundColor: COLORS.blue900 } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#EAF3FC' } } } }
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 400 }, plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { backgroundColor: COLORS.blue900 } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 6, autoSkip: true } }, y: { beginAtZero: true, grid: { color: '#EAF3FC' } } } }
   });
 
   chartCategoryScores = new Chart(document.getElementById('chartCategoryScores'), {
@@ -599,11 +589,11 @@ function updateStats() {
   setStat('statPengisi', formatNumber(stats.total_pengisi));
   setStat('statHariIni', formatNumber(stats.hari_ini));
   setStat('statRasio', formatNumber(stats.total_pengisi) + '/' + formatNumber(stats.total_kunjungan));
-  document.getElementById('deltaKunjungan').innerText = '▲ 8,2%';
-  document.getElementById('deltaPengisi').innerText = '▲ 4,6%';
-  document.getElementById('deltaHariIni').innerText = '▼ 1,3%';
   const rasio = stats.total_kunjungan > 0 ? Math.round((stats.total_pengisi / stats.total_kunjungan) * 1000) / 10 : 0;
   document.getElementById('deltaRasio').innerText = rasio + '%';
+  document.getElementById('deltaKunjungan').innerText = stats.total_kunjungan > 0 ? '▲ 0%' : '—';
+  document.getElementById('deltaPengisi').innerText = stats.total_pengisi > 0 ? '▲ 0%' : '—';
+  document.getElementById('deltaHariIni').innerText = stats.hari_ini > 0 ? '▼ 0%' : '—';
 }
 
 function setStat(id, value) {
@@ -662,7 +652,7 @@ function updateCategoryScoreChart() {
   chartCategoryScores.data.labels = categoryScoreRows.map(row => row.label);
   chartCategoryScores.data.datasets[0].data = categoryScoreRows.map(row => row.average);
   chartCategoryScores.data.datasets[0].backgroundColor = categoryScoreRows.map(row =>
-    topRatedCategories.includes(row.label) ? '#17A673' : COLORS.blue500
+    topRatedCategories.includes(row.label) ? COLORS.blue700 : COLORS.blue500
   );
   chartCategoryScores.update();
 
@@ -720,6 +710,7 @@ function renderRekapPenilaian(data) {
 
 function updateTable() {
   const tbody = document.getElementById('tableBody');
+  if (!tbody) return;
   tbody.innerHTML = '';
   latestRows.forEach(row => {
     const initials = row.nama.split(' ').map(word => word[0]).slice(0, 2).join('').toUpperCase();
@@ -756,3 +747,4 @@ function formatNumber(number) {
   return new Intl.NumberFormat('id-ID').format(number);
 }
 </script>
+@endpush

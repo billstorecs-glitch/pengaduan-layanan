@@ -31,7 +31,7 @@ class PengaduanWorkflowStatusTest extends TestCase
         $pengaduan->update(['kepala_id' => $kepala->id]);
         $this->assertSame('diproses', $pengaduan->status);
         $this->assertSame('diproses', $pengaduan->fresh()->getRawOriginal('status'));
-        $this->assertSame('diproses', $pengaduan->statusForRole('admin'));
+        $this->assertSame('diproses', $pengaduan->statusForRole('admin_pengaduan'));
         $this->assertSame('baru', $pengaduan->statusForRole('kepala'));
 
         $pengaduan->update([
@@ -71,7 +71,7 @@ class PengaduanWorkflowStatusTest extends TestCase
             'name' => 'Administrator',
             'email' => 'admin@example.test',
             'password' => 'password',
-            'role' => 'admin',
+            'role' => 'admin_pengaduan',
         ]);
         $pengaduan = Pengaduan::create($this->pengaduanAttributes([
             'kepala_id' => $kepala->id,

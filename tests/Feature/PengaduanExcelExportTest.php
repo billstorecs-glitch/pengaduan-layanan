@@ -14,7 +14,7 @@ class PengaduanExcelExportTest extends TestCase
 
     public function test_admin_can_download_an_excel_file_with_all_rows_and_only_requested_columns(): void
     {
-        $admin = $this->createUser('admin');
+        $admin = $this->createUser('admin_pengaduan');
         $this->actingAs($admin);
 
         foreach (range(1, 12) as $number) {

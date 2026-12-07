@@ -4,22 +4,26 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class AdminAuthController extends Controller
 {
     public function showLogin()
     {
         if (Auth::check()) {
-            if (Auth::user()->role === 'admin_pakta') {
+            if (Auth::user()->role === User::ROLE_PAKTA_ADMIN) {
                 return redirect()->route('pakta.admin.dashboard');
             }
 
-            if (in_array(Auth::user()->role, ['admin', 'kepala'])) {
+            if (
+                Auth::user()->isSuperAdmin() ||
+                in_array(Auth::user()->role, [User::ROLE_KEPALA, User::ROLE_PENGADUAN_ADMIN], true)
+            ) {
                 return redirect()->route('admin.dashboard');
             }
         }
 
-        return view('admin.login');
+        return redirect()->route('admin.login');
     }
 
     public function login(Request $request)
@@ -56,6 +60,6 @@ class AdminAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('pakta.admin.login');
+        return redirect()->route('admin.login');
     }
 }

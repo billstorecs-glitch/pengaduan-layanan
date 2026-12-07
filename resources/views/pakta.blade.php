@@ -13,9 +13,10 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <link rel="stylesheet" href="{{ asset('css/bpmsph-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/pakta.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bpmsph-theme.css') }}?v={{ filemtime(public_path('css/bpmsph-theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/pakta.css') }}?v={{ filemtime(public_path('css/pakta.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}?v={{ filemtime(public_path('css/searchable-select.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/bpmsph-navigation.css') }}?v={{ filemtime(public_path('css/bpmsph-navigation.css')) }}">
 
 </head>
@@ -29,7 +30,6 @@
         ['label' => 'Beranda', 'url' => route('home'), 'icon' => 'bi bi-house-door', 'active' => false],
         ['label' => 'Dashboard', 'url' => route('pakta.dashboard'), 'icon' => 'bi bi-speedometer2', 'active' => request()->routeIs('pakta.dashboard')],
         ['label' => 'Pakta Integritas', 'url' => route('pakta.form'), 'icon' => 'bi bi-file-earmark-text', 'active' => request()->routeIs('pakta.form')],
-        ['label' => 'Login Admin', 'url' => route('pakta.admin.login'), 'icon' => 'bi bi-box-arrow-in-right', 'action' => true, 'active' => request()->routeIs('pakta.admin.login')],
     ],
 ])
 
@@ -220,18 +220,68 @@
 
                 <td>
 
-                    <select
-                        class="form-control"
-                        name="kepentingan"
-                        required>
-                        <option value="" disabled selected>Pilih kepentingan</option>
-                        <option value="Pengguna Jasa Pengujian">Pengguna Jasa Pengujian</option>
-                        <option value="Penyedia Barang/Jasa">Penyedia Barang/Jasa</option>
-                        <option value="Magang/PKL">Magang/PKL</option>
-                        <option value="Pengguna Sewa Gedung">Pengguna Sewa Gedung</option>
-                        <option value="Auditor">Auditor</option>
-                        <option value="Pengguna Jasa Uji Profesi">Pengguna Jasa Uji Profesi</option>
-                    </select>
+                   
+<div class="searchable-select" id="kepentinganDropdown">
+
+    <input
+        type="hidden"
+        name="kepentingan"
+        id="kepentinganValue"
+        value="{{ old('kepentingan') }}">
+
+    <button
+        type="button"
+        class="searchable-select__trigger"
+        id="kepentinganTrigger">
+
+        <span id="kepentinganSelected">
+            {{ old('kepentingan') ?: 'Pilih kepentingan...' }}
+        </span>
+
+        <span class="searchable-select__arrow">▾</span>
+    </button>
+
+    <div
+        class="searchable-select__panel"
+        id="kepentinganPanel"
+        hidden>
+
+        <input
+            type="search"
+            id="kepentinganSearch"
+            class="searchable-select__search"
+            placeholder="Cari kepentingan..."
+            autocomplete="off">
+
+        <div
+            class="searchable-select__options"
+            id="kepentinganOptions">
+
+            @foreach($kepentinganOptions as $kepentinganOption)
+                <button
+                    type="button"
+                    class="searchable-select__option"
+                    data-value="{{ $kepentinganOption->name }}">
+                    {{ $kepentinganOption->name }}
+                </button>
+            @endforeach
+
+        </div>
+
+        <p
+            class="searchable-select__empty"
+            id="kepentinganEmpty"
+            hidden>
+            Data tidak ditemukan.
+        </p>
+
+    </div>
+
+    @error('kepentingan')
+        <p class="searchable-select__error">{{ $message }}</p>
+    @enderror
+
+</div>
 
                 </td>
 
@@ -375,37 +425,137 @@
 
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>
 <script>
-const canvas = document.getElementById("signature");
+document.addEventListener("DOMContentLoaded", function () {
 
-function resizeCanvas() {
-    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    // DROPDOWN KEPENTINGAN
+    const dropdown = document.getElementById("kepentinganDropdown");
+    const trigger = document.getElementById("kepentinganTrigger");
+    const panel = document.getElementById("kepentinganPanel");
+    const search = document.getElementById("kepentinganSearch");
+    const hiddenInput = document.getElementById("kepentinganValue");
+    const selectedText = document.getElementById("kepentinganSelected");
+    const optionsBox = document.getElementById("kepentinganOptions");
+    const emptyMessage = document.getElementById("kepentinganEmpty");
 
-    canvas.width = canvas.offsetWidth * ratio;
-    canvas.height = canvas.offsetHeight * ratio;
+    if (dropdown && trigger && panel && search && hiddenInput && selectedText && optionsBox) {
 
-    canvas.getContext("2d").scale(ratio, ratio);
-}
+        const options = Array.from(
+            optionsBox.querySelectorAll(".searchable-select__option")
+        );
 
-resizeCanvas();
+        // Urutkan A-Z
+        options.sort((a, b) =>
+            a.textContent.trim().localeCompare(b.textContent.trim(), "id")
+        );
 
-const signaturePad = new SignaturePad(canvas);
+        options.forEach(option => optionsBox.appendChild(option));
 
-window.addEventListener("resize", resizeCanvas);
+        // Filter pilihan
+        function filterOptions() {
+            const keyword = search.value.trim().toLocaleLowerCase("id");
+            let found = 0;
 
-document.querySelector("form").addEventListener("submit", function () {
+            options.forEach(option => {
+                const cocok = option.textContent
+                    .trim()
+                    .toLocaleLowerCase("id")
+                    .includes(keyword);
 
-    if(signaturePad.isEmpty()){
+                option.hidden = !cocok;
 
-        alert("Silakan tanda tangan terlebih dahulu.");
+                if (cocok) found++;
+            });
 
-        event.preventDefault();
+            emptyMessage.hidden = found > 0;
+        }
 
-        return;
+        // Buka dropdown
+        trigger.addEventListener("click", function () {
+            panel.hidden = !panel.hidden;
 
+            if (!panel.hidden) {
+                search.value = "";
+                filterOptions();
+                search.focus();
+            }
+        });
+
+        search.addEventListener("input", filterOptions);
+
+        // Pilih kepentingan
+        options.forEach(option => {
+            option.addEventListener("click", function () {
+                const value = this.dataset.value;
+
+                hiddenInput.value = value;
+                selectedText.textContent = value;
+
+                panel.hidden = true;
+                search.value = "";
+                filterOptions();
+            });
+        });
+
+        // Tutup saat klik di luar
+        document.addEventListener("click", function (event) {
+            if (!dropdown.contains(event.target)) {
+                panel.hidden = true;
+            }
+        });
+
+        // Pulihkan pilihan lama
+        if (hiddenInput.value) {
+            selectedText.textContent = hiddenInput.value;
+        }
+
+        // Wajib memilih kepentingan
+        const paktaForm = dropdown.closest("form");
+
+        if (paktaForm) {
+            paktaForm.addEventListener("submit", function (event) {
+                if (!hiddenInput.value) {
+                    event.preventDefault();
+                    panel.hidden = false;
+                    search.focus();
+                }
+            });
+        }
     }
 
-    document.getElementById("signature_input").value =
-        signaturePad.toDataURL();
+    // TANDA TANGAN
+    const canvas = document.getElementById("signature");
+
+    if (!canvas) return;
+
+    function resizeCanvas() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+
+        canvas.getContext("2d").scale(ratio, ratio);
+    }
+
+    resizeCanvas();
+
+    const signaturePad = new SignaturePad(canvas);
+
+    window.addEventListener("resize", resizeCanvas);
+
+    const paktaForm = canvas.closest("form");
+
+    paktaForm.addEventListener("submit", function (event) {
+
+        if (signaturePad.isEmpty()) {
+            alert("Silakan tanda tangan terlebih dahulu.");
+            event.preventDefault();
+            return;
+        }
+
+        document.getElementById("signature_input").value =
+            signaturePad.toDataURL();
+
+    });
 
 });
 </script>
@@ -427,6 +577,7 @@ inputNama.addEventListener("input", function () {
 
 });
 </script>
+<script src="{{ asset('js/searchable-select.js') }}?v={{ filemtime(public_path('js/searchable-select.js')) }}"></script>
 </body>
 
 </html>

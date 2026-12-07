@@ -1,43 +1,26 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Form Penilaian — Dashboard Admin BPMSPH</title>
+@extends('layouts.admin')
+
+@section('title', 'Form Penilaian Pakta | Admin BPMSPH')
+
+@push('styles')
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/admin-navbar.css') }}">
 <style>
+
   :root{
     --blue-900:#0B3D78; --blue-700:#0B4F9E; --blue-500:#2E7DD1;
     --blue-100:#EAF3FC; --blue-50:#F5F9FE; --white:#FFFFFF;
     --ink:#132038; --muted:#5B6B84; --border:#DCE7F5;
-    --red:#D1477A; --red-bg:#FBEAF1;
+    --red:#2E65AB; --red-bg:#EAF3FC;
     --radius:14px;
     --shadow: 0 1px 2px rgba(11,63,120,0.06), 0 8px 24px -12px rgba(11,63,120,0.18);
   }
   *{box-sizing:border-box;}
   body{ margin:0; font-family:'Inter',sans-serif; background:var(--blue-50); color:var(--ink); }
-  .layout{ display:flex; min-height:100vh; }
-  .sidebar{
-    width:248px; flex-shrink:0;
-    background:linear-gradient(180deg,var(--blue-900),var(--blue-700) 60%);
-    color:var(--white); display:flex; flex-direction:column;
-    padding:26px 18px; position:sticky; top:0; height:100vh;
-  }
-  .brand{ display:flex; align-items:center; gap:10px; padding:0 6px 26px; }
-  .logo-box{ width:38px; height:38px; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:#fff; border:2px solid rgba(255,255,255,0.55); }
-  .logo-box img{ width:100%; height:100%; object-fit:contain; }
-  .brand-text .name{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14.5px; }
-  .brand-text .sub{ font-size:11px; color:rgba(255,255,255,0.65); }
-  .nav{ display:flex; flex-direction:column; gap:3px; margin-top:8px; }
-  .nav a{ display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; color:rgba(255,255,255,0.78); text-decoration:none; font-size:13.5px; font-weight:500; }
-  .nav a svg{ width:17px; height:17px; opacity:.9; flex-shrink:0; }
-  .nav a:hover{ background:rgba(255,255,255,0.12); color:var(--white); }
-  .nav a.active{ background:rgba(255,255,255,0.15); color:var(--white); font-weight:600; }
-  .nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:rgba(255,255,255,0.4); margin:18px 12px 6px; }
-  .sidebar-foot{ margin-top:auto; padding:14px 12px; border-radius:12px; background:rgba(255,255,255,0.07); font-size:11.5px; color:rgba(255,255,255,0.7); line-height:1.5; }
-  .main{ flex:1; min-width:0; padding:26px 34px 60px; }
-  .topbar h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 14px; }
+.logo-box img{ width:100%; height:100%; object-fit:contain; }
+.brand-text .sub{ font-size:11px; color:rgba(255,255,255,0.65); }
+.nav a{ display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; color:rgba(255,255,255,0.78); text-decoration:none; font-size:13.5px; font-weight:500; }
+.nav a:hover{ background:rgba(255,255,255,0.12); color:var(--white); }
+.penilaian-heading h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 14px; }
 
   .doc-sheet{ background:var(--white); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); width:100%; max-width:1000px; min-height:297mm; margin-inline:auto; overflow:hidden; }
 
@@ -107,8 +90,7 @@
   .btn-cancel:hover{ background:var(--blue-50); }
 
   @media (max-width: 760px){
-    .main{ padding:20px 12px; }
-    .topbar h1{ font-size:18px; }
+.penilaian-heading h1{ font-size:18px; }
     .doc-sheet{ min-height:0; }
     .kop{ padding:14px 12px 0; }
     .kop .logo-kiri{ width:48px; }
@@ -128,14 +110,15 @@
     .ttd-box canvas{ width:min(100%,260px); }
     .info-row .label{ width:120px; flex-basis:120px; }
   }
-</style>
-</head>
-<body>
-@include('admin.layouts.navbar')
-<div class="layout">
 
-  <main class="main">
-    <div class="topbar"><h1>{{ $pakta->penilaian ? 'Edit Penilaian' : 'Form Penilaian' }}</h1></div>
+</style>
+@endpush
+
+@section('content')
+<div class="penilaian-page">
+    <div class="penilaian-heading">
+        <h1>{{ $pakta->penilaian ? 'Edit Penilaian' : 'Form Penilaian' }}</h1>
+    </div>
 
     <div class="doc-sheet">
 
@@ -174,7 +157,7 @@
           @csrf
 
 @if ($errors->any())
-    <div style="margin: 12px 0; padding: 12px; background: #FBEAF1; color: #9F1239; border-radius: 8px;">
+    <div style="margin: 12px 0; padding: 12px; background: #EAF3FC; color: #214D87; border-radius: 8px;">
         <ul style="margin: 0; padding-left: 20px;">
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -224,10 +207,10 @@
         </form>
 
       </div>
-    </div>
-  </main>
 </div>
+@endsection
 
+@push('scripts')
 <script type="application/json" id="existing-kriteria-data">{!! json_encode($pakta->penilaian->kriteria ?? []) !!}</script>
 <script type="application/json" id="existing-signature-data">{!! json_encode($pakta->penilaian->signature ?? null) !!}</script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>
@@ -323,6 +306,4 @@ const EXISTING_SIGNATURE = JSON.parse(document.getElementById("existing-signatur
     });
 });
 </script>
-
-</body>
-</html>
+@endpush

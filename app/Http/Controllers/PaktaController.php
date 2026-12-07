@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pakta;
+use App\Models\FormOption;
 use App\Mail\PaktaIntegritasMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,9 @@ class PaktaController extends Controller
 {
     public function index()
     {
-        return view('pakta');
+        return view('pakta', [
+            'kepentinganOptions' => FormOption::ordered(FormOption::TYPE_PAKTA_INTEREST),
+        ]);
     }
 
     public function store(Request $request)
@@ -25,10 +28,21 @@ class PaktaController extends Controller
             'jabatan'     => 'required|string|max:255',
             'instansi'    => 'required|string|max:255',
             'email'       => 'required|email',
-            'kepentingan' => 'required|string',
+            'kepentingan' => 'required|string|max:255',
             'alamat'      => 'required|string',
             'signature'   => 'required|string',
         ]);
+
+        $kepentinganOption = FormOption::query()
+            ->ofType(FormOption::TYPE_PAKTA_INTEREST)
+            ->where('normalized_key', FormOption::normalizedKey($validated['kepentingan']))
+            ->first();
+
+        if (!$kepentinganOption) {
+            return back()->withInput()->withErrors([
+                'kepentingan' => 'Pilih kepentingan yang tersedia.',
+            ]);
+        }
 
         $refNumber = 'PI-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
         $filename = 'pakta/' . $refNumber . '.pdf';
@@ -42,7 +56,7 @@ class PaktaController extends Controller
                 'jabatan'     => $validated['jabatan'],
                 'instansi'    => $validated['instansi'],
                 'email'       => $validated['email'],
-                'kepentingan' => $validated['kepentingan'],
+                'kepentingan' => $kepentinganOption->name,
                 'alamat'      => $validated['alamat'],
                 'signature'   => $validated['signature'],
             ]);

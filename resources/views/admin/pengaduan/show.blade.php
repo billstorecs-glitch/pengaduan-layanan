@@ -120,7 +120,7 @@
 
     </div>
 
-    @if(auth()->user()->role === 'admin')
+    @if(auth()->user()->isPengaduanAdmin())
 
         <br>
 
@@ -182,7 +182,7 @@
         @endif
 
     {{-- JAWABAN YANG DAPAT DILIHAT ADMIN --}}
-    @if(auth()->user()->role === 'admin' && $pengaduan->jawaban)
+    @if(auth()->user()->isPengaduanAdmin() && $pengaduan->jawaban)
 
         <br>
 
@@ -201,7 +201,7 @@
             </p>
 
             <a href="{{ route('admin.pengaduan.pdf-jawaban', $pengaduan->id) }}"
-               class="btn btn-danger">
+               class="btn btn-primary">
                 <i class="bi bi-file-earmark-pdf"></i>
                 Unduh PDF Jawaban
             </a>
@@ -278,7 +278,7 @@
 
     <a
         href="{{ route('admin.pengaduan.pdf',$pengaduan->id) }}"
-        class="btn btn-danger">
+        class="btn btn-primary">
 
         <i class="bi bi-file-earmark-pdf"></i>
 

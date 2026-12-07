@@ -24,14 +24,33 @@
     <nav class="bpmsph-navigation" id="bpmsph-primary-navigation" aria-label="Navigasi utama">
         <div class="bpmsph-nav-links">
             @foreach ($navigationItems as $item)
-                <a href="{{ $item['url'] }}"
-                   @class([
-                       'is-active' => $item['active'] ?? false,
-                       'bpmsph-nav-action' => $item['action'] ?? false,
-                   ])>
-                    <i class="{{ $item['icon'] ?? 'bi bi-circle' }}" aria-hidden="true"></i>
-                    {{ $item['label'] }}
-                </a>
+                @if (!empty($item['children']))
+                    <div class="bpmsph-nav-dropdown">
+                        <button class="bpmsph-nav-dropdown-toggle" type="button"
+                                aria-expanded="false" aria-haspopup="true">
+                            <i class="{{ $item['icon'] ?? 'bi bi-circle' }}" aria-hidden="true"></i>
+                            {{ $item['label'] }}
+                            <i class="bi bi-chevron-down bpmsph-nav-dropdown-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="bpmsph-nav-dropdown-menu">
+                            @foreach ($item['children'] as $child)
+                                <a href="{{ $child['url'] }}">
+                                    <i class="{{ $child['icon'] ?? 'bi bi-circle' }}" aria-hidden="true"></i>
+                                    {{ $child['label'] }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ $item['url'] }}"
+                       @class([
+                           'is-active' => $item['active'] ?? false,
+                           'bpmsph-nav-action' => $item['action'] ?? false,
+                       ])>
+                        <i class="{{ $item['icon'] ?? 'bi bi-circle' }}" aria-hidden="true"></i>
+                        {{ $item['label'] }}
+                    </a>
+                @endif
             @endforeach
         </div>
     </nav>
@@ -54,9 +73,114 @@ document.addEventListener('DOMContentLoaded', function () {
         toggle.querySelector('i').className = isOpen ? 'bi bi-x-lg' : 'bi bi-list';
     }
 
+    const highlightTimers = new WeakMap();
+
+    function highlightService(target) {
+        window.clearTimeout(highlightTimers.get(target));
+        target.classList.remove('is-navigation-highlight');
+        void target.offsetWidth;
+        target.classList.add('is-navigation-highlight');
+        target.addEventListener('animationend', function () {
+            target.classList.remove('is-navigation-highlight');
+        }, { once: true });
+        highlightTimers.set(target, window.setTimeout(function () {
+            target.classList.remove('is-navigation-highlight');
+        }, 2300));
+    }
+
+    function scrollToSection(target) {
+        const headerOffset = header.getBoundingClientRect().height + 8;
+        const destination = Math.max(
+            0,
+            target.getBoundingClientRect().top + window.scrollY - headerOffset
+        );
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            window.scrollTo({ top: destination, left: 0, behavior: 'instant' });
+            return;
+        }
+
+        const start = window.scrollY;
+        const distance = destination - start;
+        const duration = 650;
+        const startTime = performance.now();
+
+        function animateScroll(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const easedProgress = 1 - Math.pow(1 - progress, 3);
+            window.scrollTo({
+                top: start + distance * easedProgress,
+                left: 0,
+                behavior: 'instant',
+            });
+
+            if (progress < 1) {
+                window.requestAnimationFrame(animateScroll);
+            }
+        }
+
+        window.requestAnimationFrame(animateScroll);
+        window.setTimeout(function () {
+            if (Math.abs(window.scrollY - destination) > 2) {
+                window.scrollTo({ top: destination, left: 0, behavior: 'instant' });
+            }
+        }, duration + 100);
+    }
+
+    function navigateToSection(url, shouldUpdateHistory) {
+        const target = document.querySelector(url.hash);
+        if (!target) {
+            return false;
+        }
+
+        if (shouldUpdateHistory && window.location.hash !== url.hash) {
+            window.history.pushState(null, '', url.hash);
+        }
+
+        scrollToSection(target);
+
+        if (url.hash === '#layanan-pakta' || url.hash === '#layanan-pengaduan') {
+            highlightService(target);
+        }
+
+        return true;
+    }
+
     toggle.addEventListener('click', function () {
         setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
     });
+
+    navigation.addEventListener('click', function (event) {
+        const sectionLink = event.target.closest('.bpmsph-nav-links a[href*="#"]');
+        if (sectionLink) {
+            const url = new URL(sectionLink.href, window.location.href);
+            if (url.pathname === window.location.pathname && navigateToSection(url, true)) {
+                event.preventDefault();
+            }
+        }
+
+        const dropdownToggle = event.target.closest('.bpmsph-nav-dropdown-toggle');
+        if (dropdownToggle) {
+            const dropdown = dropdownToggle.closest('.bpmsph-nav-dropdown');
+            const isOpen = dropdown.classList.toggle('is-open');
+            dropdownToggle.setAttribute('aria-expanded', String(isOpen));
+            return;
+        }
+
+        if (event.target.closest('.bpmsph-nav-dropdown-menu a')) {
+            navigation.querySelectorAll('.bpmsph-nav-dropdown.is-open').forEach(function (dropdown) {
+                dropdown.classList.remove('is-open');
+                dropdown.querySelector('.bpmsph-nav-dropdown-toggle').setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
+
+    const initialHash = new URL(window.location.href);
+    if (initialHash.hash && initialHash.pathname === window.location.pathname) {
+        window.requestAnimationFrame(function () {
+            navigateToSection(initialHash, false);
+        });
+    }
 
     navigation.addEventListener('click', function (event) {
         if (event.target.closest('a')) {
@@ -65,9 +189,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-            setMenuOpen(false);
-            toggle.focus();
+        if (event.key === 'Escape') {
+            navigation.querySelectorAll('.bpmsph-nav-dropdown.is-open').forEach(function (dropdown) {
+                dropdown.classList.remove('is-open');
+                const dropdownToggle = dropdown.querySelector('.bpmsph-nav-dropdown-toggle');
+                dropdownToggle.setAttribute('aria-expanded', 'false');
+                dropdownToggle.focus();
+            });
+
+            if (toggle.getAttribute('aria-expanded') === 'true') {
+                setMenuOpen(false);
+                toggle.focus();
+            }
         }
     });
 

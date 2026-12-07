@@ -7,8 +7,8 @@
 <div class="portal-contact-page">
     <header class="portal-contact-heading">
         <span class="home-eyebrow">INFORMASI RESMI</span>
-        <h1>Kontak BPMSPH</h1>
-        <p>Informasi kontak Balai Pengujian Mutu dan Sertifikasi Produk Hewan.</p>
+        <h1>{{ $websiteContents['contact_title'] ?? 'Kontak BPMSPH' }}</h1>
+        <p>{{ $websiteContents['contact_description'] ?? 'Informasi kontak Balai Pengujian Mutu dan Sertifikasi Produk Hewan.' }}</p>
     </header>
 
     <div class="portal-contact-list">
@@ -17,9 +17,7 @@
             <div>
                 <h2>Alamat</h2>
                 <address>
-                    Balai Pengujian Mutu dan Sertifikasi Produk Hewan<br>
-                    Jl. Pemuda No. 29A, Tanah Sareal, Kota Bogor,<br>
-                    Jawa Barat 16161
+                    {!! nl2br(e($websiteContents['contact_address'] ?? '')) !!}
                 </address>
             </div>
         </section>
@@ -28,7 +26,7 @@
             <span class="portal-contact-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
             <div>
                 <h2>Telepon</h2>
-                <a href="tel:+622518338902">(0251) 8338902</a>
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $websiteContents['contact_phone'] ?? '') }}">{{ $websiteContents['contact_phone'] ?? '' }}</a>
             </div>
         </section>
 
@@ -36,7 +34,7 @@
             <span class="portal-contact-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
             <div>
                 <h2>Email</h2>
-                <a href="mailto:bpmsph@pertanian.go.id">bpmsph@pertanian.go.id</a>
+                <a href="mailto:{{ $websiteContents['contact_email'] ?? '' }}">{{ $websiteContents['contact_email'] ?? '' }}</a>
             </div>
         </section>
     </div>

@@ -45,7 +45,7 @@
 
         <div class="bottom">
 
-            <a href="{{ route('pakta.admin.login') }}" class="menu">
+            <a href="{{ route('login') }}" class="menu">
 
                 <i class="bi bi-box-arrow-in-right"></i>
 

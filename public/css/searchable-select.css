@@ -1,0 +1,183 @@
+.searchable-select {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.searchable-select__label {
+    color: #526174;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.searchable-select__search {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #293544;
+    font: inherit;
+    font-size: 14px;
+}
+
+.searchable-select__search:focus-visible,
+.searchable-select select:focus-visible {
+    border-color: #2e65ab;
+    outline: 3px solid rgba(46, 101, 171, .18);
+    outline-offset: 1px;
+}
+
+.searchable-select select {
+    width: 100%;
+    min-width: 0;
+}
+
+.searchable-select__empty,
+.searchable-select__error {
+    margin: 0;
+    font-size: 12px;
+}
+
+.searchable-select__empty {
+    color: #64748b;
+}
+
+.searchable-select__error {
+    color: #b42318;
+}
+
+/* Dropdown pilihan searchable */
+.searchable-select {
+    position: relative;
+}
+
+.searchable-select__options {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+}
+
+.searchable-select__option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #f1f3f5;
+    background: #fff;
+    color: #293544;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.searchable-select__option:hover {
+    background: #f3edf8;
+    color: #5B2C83;
+}
+
+.searchable-select__option[hidden] {
+    display: none;
+}
+
+.searchable-select__options[hidden],
+.searchable-select__empty[hidden] {
+    display: none !important;
+}
+
+.searchable-select__empty {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+}
+/* Perbaikan dropdown kategori dan kepentingan */
+.searchable-select {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.searchable-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #293544;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.searchable-select__trigger:focus-visible {
+    outline: 3px solid rgba(46, 101, 171, .18);
+    border-color: #2e65ab;
+}
+
+.searchable-select__panel {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .12);
+}
+
+.searchable-select__panel[hidden] {
+    display: none;
+}
+
+.searchable-select__options {
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.searchable-select__option {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #f1f5f9;
+    background: #fff;
+    color: #293544;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.searchable-select__option:hover {
+    background: #f3edf8;
+    color: #5B2C83;
+}
+
+.searchable-select__option[hidden] {
+    display: none;
+}

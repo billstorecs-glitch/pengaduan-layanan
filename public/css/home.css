@@ -32,7 +32,7 @@
     gap: 16px;
     max-width: 760px;
     margin: 0 auto;
-    color: #442063;
+    color: #214D87;
     font-size: clamp(17px, 2vw, 22px);
     font-weight: 700;
     text-decoration: none;
@@ -47,7 +47,7 @@
 }
 
 .home-nav-links a {
-    color: #442063;
+    color: #214D87;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -55,18 +55,18 @@
 }
 
 .home-nav-links a:hover {
-    color: #5B2C83;
+    color: #2E65AB;
 }
 
 .home-nav-links a:last-child {
     padding: 9px 20px;
     color: white;
-    background: #5B2C83;
+    background: #2E65AB;
     border-radius: 8px;
 }
 
 .home-nav-links a:last-child:hover {
-    background: #442063;
+    background: #214D87;
 }
 
 /* RESPONSIVE */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pakta;
+use App\Models\FormOption;
 use App\Models\Pengunjung;
 use App\Models\Penilaian;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -202,14 +203,9 @@ public function viewPenilaian(Penilaian $penilaian)
             $resultCounts[$hasil['kategori']]++;
         }
 
-        $kategoriRekap = [
-            'Pengguna Jasa Pengujian',
-            'Penyedia Barang/Jasa',
-            'Magang/PKL',
-            'Pengguna Sewa Gedung',
-            'Auditor',
-            'Pengguna Jasa Uji Profesi',
-        ];
+        $kategoriRekap = FormOption::ordered(FormOption::TYPE_PAKTA_INTEREST)
+            ->pluck('name')
+            ->all();
         $rekapTotals = array_fill_keys($kategoriRekap, [
             'total_nilai' => 0,
             'jumlah_dinilai' => 0,
@@ -238,6 +234,20 @@ public function viewPenilaian(Penilaian $penilaian)
             ->values()
             ->all();
 
+        $kepentinganOptions = FormOption::ordered(FormOption::TYPE_PAKTA_INTEREST)
+            ->pluck('name')
+            ->all();
+        foreach ($kepentinganCounts as $kepentingan => $total) {
+            if (!in_array($kepentingan, $kepentinganOptions, true)) {
+                $kepentinganOptions[] = $kepentingan;
+            }
+        }
+        $kepentinganCountsForChart = [];
+        foreach ($kepentinganOptions as $kepentingan) {
+            $kepentinganCountsForChart[$kepentingan] = (int) ($kepentinganCounts[$kepentingan] ?? 0);
+        }
+        uksort($kepentinganCountsForChart, 'strnatcasecmp');
+
         return response()->json([
 
             'hasil_penilaian' => [
@@ -259,14 +269,7 @@ public function viewPenilaian(Penilaian $penilaian)
             'persentase' => $totalPengunjung > 0 ? round(($totalPengisi / $totalPengunjung) * 100, 1) : 0,
             'labels' => $labels,
             'pengunjung' => $pengunjungData,
-            'kepentingan' => [
-                'Pengguna Jasa Pengujian' => (int) ($kepentinganCounts['Pengguna Jasa Pengujian'] ?? 0),
-                'Penyedia Barang/Jasa' => (int) ($kepentinganCounts['Penyedia Barang/Jasa'] ?? 0),
-                'Magang/PKL' => (int) ($kepentinganCounts['Magang/PKL'] ?? 0),
-                'Pengguna Sewa Gedung' => (int) ($kepentinganCounts['Pengguna Sewa Gedung'] ?? 0),
-                'Auditor' => (int) ($kepentinganCounts['Auditor'] ?? 0),
-                'Pengguna Jasa Uji Profesi' => (int) ($kepentinganCounts['Pengguna Jasa Uji Profesi'] ?? 0),
-            ],
+            'kepentingan' => $kepentinganCountsForChart,
             'category_scores' => $categoryScores,
             'top_rated_categories' => $topRatedCategories,
             'latest_rows' => $latestRows,

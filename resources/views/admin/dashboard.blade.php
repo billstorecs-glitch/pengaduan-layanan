@@ -94,7 +94,7 @@
 
 
 
-        @if(Auth::user()->role === 'admin')
+        @if(Auth::user()->isPengaduanAdmin())
         <div class="dashboard-card">
 
             <div class="card-top">
@@ -196,8 +196,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function gradientFill(ctx) {
         const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 240);
-        g.addColorStop(0, 'rgba(91,44,131,0.22)');
-        g.addColorStop(1, 'rgba(91,44,131,0)');
+        g.addColorStop(0, 'rgba(46,101,171,0.22)');
+        g.addColorStop(1, 'rgba(46,101,171,0)');
         return g;
     }
 
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Jumlah Pengaduan',
                 data: views.harian.data,
-                borderColor: '#5B2C83',
+                borderColor: '#2E65AB',
                 borderWidth: 2.5,
                 pointRadius: 0,
                 pointHoverRadius: 4,
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             scales: {
                 x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1EDFB' } }
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EAF3FC' } }
             }
         }
     });
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 b.style.color = '#6b5b80';
             });
             this.classList.add('active');
-            this.style.background = '#5B2C83';
+            this.style.background = '#2E65AB';
             this.style.color = '#fff';
 
             const view = views[this.dataset.view];
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
     // set style tombol aktif pertama kali
-    document.querySelector('#tabsGrafik button.active').style.background = '#5B2C83';
+    document.querySelector('#tabsGrafik button.active').style.background = '#2E65AB';
     document.querySelector('#tabsGrafik button.active').style.color = '#fff';
 
     // Kategori Pengaduan
@@ -265,8 +265,8 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Jumlah Pengaduan',
                 data: @json($kategoriData),
-                backgroundColor: '#5B2C83',
-                borderColor: '#5B2C83',
+                backgroundColor: '#2E65AB',
+                borderColor: '#2E65AB',
                 borderWidth: 1,
                 borderRadius: 5
             }]
@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 tooltip: { backgroundColor: '#3B1E56', padding: 10, cornerRadius: 10 }
             },
             scales: {
-                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1EDFB' } },
+                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EAF3FC' } },
                 y: { grid: { display: false } }
             }
         }

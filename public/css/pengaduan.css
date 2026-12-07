@@ -15,7 +15,7 @@
     margin:auto;
     background:#fff;
     border-radius:20px;
-    box-shadow:0 10px 30px rgba(91,44,131,.12);
+    box-shadow:0 10px 30px rgba(33,77,135,.12);
     padding:40px;
 }
 
@@ -25,7 +25,7 @@
 }
 
 .pengaduan-title h2{
-    color:#5B2C83;
+    color:#2E65AB;
     font-weight:700;
     margin-bottom:10px;
 }
@@ -65,9 +65,9 @@
 
     outline:none;
 
-    border-color:#8E5FC3;
+    border-color:#4777B8;
 
-    box-shadow:0 0 0 4px rgba(142,95,195,.15);
+    box-shadow:0 0 0 4px rgba(71,119,184,.15);
 
 }
 
@@ -97,11 +97,11 @@ input[type=file]{
 
     padding:10px;
 
-    border:2px dashed #C8A9EA;
+    border:2px dashed #B8D3F0;
 
     border-radius:8px;
 
-    background:#FAF7FD;
+    background:#F2F6FC;
 
 }
 
@@ -109,7 +109,7 @@ input[type=file]{
 
 .btn-submit{
 
-    background:#5B2C83;
+    background:#2E65AB;
 
     color:white;
 
@@ -129,7 +129,7 @@ input[type=file]{
 
 .btn-submit:hover{
 
-    background:#442063;
+    background:#214D87;
 
 }
 
@@ -171,7 +171,7 @@ input[type=file]{
     overflow-x:auto;
     overflow-y:visible;
     padding:30px 16px;
-    background:linear-gradient(180deg,#f8f2ff 0%,#efe3ff 100%);
+    background:linear-gradient(180deg,#f2f6fc 0%,#eaf3fc 100%);
 }
 
 .paper{
@@ -290,8 +290,8 @@ table td{
 
 .form-control{
     border-radius:8px;
-    border:1px solid #d5c0f2;
-    background:#fdfaff;
+    border:1px solid #c9daee;
+    background:#f8fbff;
 }
 
 textarea.form-control{
@@ -337,7 +337,7 @@ textarea.form-control{
 ===================================== */
 
 .btn-black{
-    background:linear-gradient(135deg,#6a3cc2 0%,#4b1d75 100%);
+    background:linear-gradient(135deg,#2e65ab 0%,#214d87 100%);
     color:#fff;
     border-radius:8px;
     border:none;
@@ -346,7 +346,7 @@ textarea.form-control{
 }
 
 .btn-black:hover{
-    background:linear-gradient(135deg,#4b1d75 0%,#6a3cc2 100%);
+    background:linear-gradient(135deg,#214d87 0%,#2e65ab 100%);
     color:#fff;
 }
 
@@ -462,7 +462,7 @@ textarea.form-control{
 
     outline:none;
 
-    border-bottom:2px solid #5B2C83;
+    border-bottom:2px solid #2E65AB;
 
 }
 .signature-wrapper{
@@ -531,7 +531,7 @@ textarea.form-control{
 
     border:none;
 
-    background:#5B2C83;
+    background:#2E65AB;
 
     color:white;
 
@@ -550,7 +550,7 @@ textarea.form-control{
 
 .btn-submit{
 
-    background:#5B2C83;
+    background:#2E65AB;
 
     color:white;
 
@@ -568,7 +568,7 @@ textarea.form-control{
 
 .btn-submit:hover{
 
-    background:#442063;
+    background:#214D87;
 
 }
 .kategori-select{
@@ -593,7 +593,7 @@ textarea.form-control{
 
     outline:none;
 
-    border-bottom:2px solid #5B2C83;
+    border-bottom:2px solid #2E65AB;
 
 }
 

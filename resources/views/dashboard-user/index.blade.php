@@ -10,9 +10,9 @@
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-        <link rel="stylesheet" href="{{ asset('css/bpmsph-theme.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/pakta.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/bpmsph-theme.css') }}?v={{ filemtime(public_path('css/bpmsph-theme.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/pakta.css') }}?v={{ filemtime(public_path('css/pakta.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/bpmsph-navigation.css') }}?v={{ filemtime(public_path('css/bpmsph-navigation.css')) }}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -108,7 +108,6 @@
         ['label' => 'Beranda', 'url' => route('home'), 'icon' => 'bi bi-house-door', 'active' => false],
         ['label' => 'Dashboard', 'url' => route('pakta.dashboard'), 'icon' => 'bi bi-speedometer2', 'active' => request()->routeIs('pakta.dashboard')],
         ['label' => 'Pakta Integritas', 'url' => route('pakta.form'), 'icon' => 'bi bi-file-earmark-text', 'active' => request()->routeIs('pakta.form')],
-        ['label' => 'Login Admin', 'url' => route('pakta.admin.login'), 'icon' => 'bi bi-box-arrow-in-right', 'action' => true, 'active' => request()->routeIs('pakta.admin.login')],
     ],
 ])
 
@@ -174,7 +173,7 @@
                         label: 'Pengunjung',
                         data: [],
                         borderColor: '#2E65AB',
-                        backgroundColor: 'rgba(91,44,131,.1)',
+                        backgroundColor: 'rgba(46,101,171,.1)',
                         tension: 0.35,
                         fill: true,
                     },

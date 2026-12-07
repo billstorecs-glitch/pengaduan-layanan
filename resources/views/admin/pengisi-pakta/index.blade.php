@@ -1,45 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pengisi Pakta — Dashboard Admin BPMSPH</title>
+@extends('layouts.admin')
+
+@section('title', 'Pengisi Pakta Integritas')
+
+@push('styles')
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ asset('css/admin-navbar.css') }}">
 <style>
   :root{
     --blue-900:#0B3D78; --blue-700:#0B4F9E; --blue-500:#2E7DD1;
     --blue-100:#EAF3FC; --blue-50:#F5F9FE; --white:#FFFFFF;
     --ink:#132038; --muted:#5B6B84; --border:#DCE7F5;
-    --green:#17A673; --green-bg:#E7F7F1;
+    --green:#0B4F9E; --green-bg:#EAF3FC;
     --radius:14px;
     --shadow: 0 1px 2px rgba(11,63,120,0.06), 0 8px 24px -12px rgba(11,63,120,0.18);
   }
-  *{box-sizing:border-box;}
-  body{ margin:0; font-family:'Inter',sans-serif; background:var(--blue-50); color:var(--ink); }
-  .layout{ display:flex; min-height:100vh; }
-  .sidebar{
-    width:248px; flex-shrink:0;
-    background:linear-gradient(180deg,var(--blue-900),var(--blue-700) 60%);
-    color:var(--white); display:flex; flex-direction:column;
-    padding:26px 18px; position:sticky; top:0; height:100vh;
-  }
-  .brand{ display:flex; align-items:center; gap:10px; padding:0 6px 26px; }
-  .logo-box{ width:38px; height:38px; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:#fff; border:2px solid rgba(255,255,255,0.55); }
-  .logo-box img{ width:100%; height:100%; object-fit:contain; }
-  .brand-text .name{ font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14.5px; }
-  .brand-text .sub{ font-size:11px; color:rgba(255,255,255,0.65); }
-  .nav{ display:flex; flex-direction:column; gap:3px; margin-top:8px; }
-  .nav a{ display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px; color:rgba(255,255,255,0.78); text-decoration:none; font-size:13.5px; font-weight:500; }
-  .nav a svg{ width:17px; height:17px; opacity:.9; flex-shrink:0; }
-  .nav a:hover{ background:rgba(255,255,255,0.12); color:var(--white); }
-  .nav a.active{ background:rgba(255,255,255,0.15); color:var(--white); font-weight:600; }
-  .nav-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:rgba(255,255,255,0.4); margin:18px 12px 6px; }
-  .sidebar-foot{ margin-top:auto; padding:14px 12px; border-radius:12px; background:rgba(255,255,255,0.07); font-size:11.5px; color:rgba(255,255,255,0.7); line-height:1.5; }
-  .main{ flex:1; min-width:0; padding:26px 34px 60px; }
-  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; gap:20px; }
-  .topbar h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 3px; }
-  .topbar p{ font-size:13px; color:var(--muted); margin:0; }
+  .pakta-heading{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; gap:20px; }
+  .pakta-heading h1{ font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:700; margin:0 0 3px; }
+  .pakta-heading p{ font-size:13px; color:var(--muted); margin:0; }
 
   .search-box{
     display:flex; align-items:center; gap:8px; background:var(--white);
@@ -90,7 +66,7 @@
   text-decoration:none;
   transition:background .15s ease;
 }
-.btn-edit:hover{ background:#128c60; }
+.btn-edit:hover{ background:#0B3D78; }
 .btn-edit svg{ width:14px; height:14px; }
 
   .pagination-wrap{ padding:16px 22px; display:flex; justify-content:center; }
@@ -102,21 +78,75 @@
   .pagination-link.is-disabled{ color:var(--muted); background:var(--blue-50); }
 
   @media (max-width: 760px){
-    .main{ padding:16px 12px 32px; }
-    .topbar h1{ font-size:18px; }
+    .pakta-heading h1{ font-size:18px; }
     .search-box{ width:100%; max-width:none; }
     .table-scroll{ width:100%; max-width:100%; overflow-x:auto; }
     .pagination-wrap{ padding:12px 8px; overflow-x:auto; }
     .pagination-wrap nav ul{ flex-wrap:wrap; justify-content:center; }
   }
-</style>
-</head>
-<body>
-@include('admin.layouts.navbar')
-<div class="layout">
 
-  <main class="main">
-    <div class="topbar">
+  /* Tampilan lebih lega untuk halaman Pengisi Pakta */
+.pakta-content {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 32px;
+}
+
+.pakta-heading {
+    margin-bottom: 30px;
+}
+
+.pakta-heading h1 {
+    font-size: 24px;
+    color: #17365f;
+}
+
+.pakta-heading p {
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.search-box {
+    max-width: 420px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+}
+
+.table-panel {
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(30, 60, 100, .05);
+}
+
+thead th {
+    padding: 16px 18px;
+    font-size: 11px;
+}
+
+tbody td {
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pagination-wrap {
+    padding: 22px;
+}
+
+@media (max-width: 760px) {
+    .pakta-content {
+        padding: 20px 14px;
+    }
+
+    .pakta-heading {
+        margin-bottom: 22px;
+    }
+}
+</style>
+@endpush
+
+@section('content')
+<div class="pakta-content">
+    <div class="pakta-heading">
       <div>
         <h1>Pengisi Pakta Integritas</h1>
         <p>Seluruh data pengguna yang telah mengisi Pakta Integritas</p>
@@ -154,8 +184,8 @@
       </div>
     </div>
 
-  </main>
-</div>  <script>
+  </div>
+  <script>
     (function () {
       const searchInput = document.querySelector('.search-box input[name="search"]');
       const tbody = document.getElementById('pakta-tbody');
@@ -197,5 +227,4 @@
       }
     })();
   </script>
-</body>
-</html>
+@endsection

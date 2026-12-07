@@ -10,13 +10,30 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        if (Auth::user()->isSuperAdmin()) {
+            $animateCharts = !session()->has('super_dashboard_charts_seen');
+            session()->put('super_dashboard_charts_seen', true);
+
+            return view('admin.super-dashboard', compact('animateCharts'));
+        }
+
+        return view('admin.dashboard', $this->dashboardData());
+    }
+
+    public function stats()
+    {
+        return response()->json($this->dashboardData());
+    }
+
+    private function dashboardData(): array
+    {
         $user = Auth::user();
 
         // Admin melihat semua pengaduan.
         // Kepala bagian hanya melihat pengaduan miliknya.
         $query = Pengaduan::query();
 
-        if ($user->role !== 'admin') {
+        if (!$user->isPengaduanAdmin()) {
             $query->where('kepala_id', $user->id);
         }
 
@@ -65,8 +82,11 @@ class DashboardController extends Controller
 
         // GRAFIK BULANAN
         $dataChart = [];
+        $bulananLabel = [];
 
         for ($i = 1; $i <= 12; $i++) {
+            $bulananLabel[] = Carbon::createFromDate(Carbon::now()->year, $i, 1)
+                ->translatedFormat('M');
             $dataChart[] = (clone $query)
                 ->whereYear('created_at', Carbon::now()->year)
                 ->whereMonth('created_at', $i)
@@ -74,10 +94,10 @@ class DashboardController extends Controller
         }
 
         // STATUS DISTRIBUSI
-        $statusLabel = $user->role === 'admin'
+        $statusLabel = $user->isPengaduanAdmin()
             ? ['Baru', 'Diproses', 'Selesai']
             : ['Baru', 'Selesai'];
-        $statusData = $user->role === 'admin'
+        $statusData = $user->isPengaduanAdmin()
             ? [$baru, $diproses, $selesai]
             : [$baru, $selesai];
 
@@ -93,7 +113,7 @@ class DashboardController extends Controller
         $kategoriLabel = $kategori->pluck('kategori');
         $kategoriData = $kategori->pluck('jumlah');
 
-        return view('admin.dashboard', [
+        return [
             'total' => $total,
             'baru' => $baru,
             'diproses' => $diproses,
@@ -102,11 +122,12 @@ class DashboardController extends Controller
             'harianData' => $harianData,
             'mingguanLabel' => $mingguanLabel,
             'mingguanData' => $mingguanData,
+            'bulananLabel' => $bulananLabel,
             'dataChart' => $dataChart,
             'statusLabel' => $statusLabel,
             'statusData' => $statusData,
             'kategoriLabel' => $kategoriLabel,
             'kategoriData' => $kategoriData,
-        ]);
+        ];
     }
 }

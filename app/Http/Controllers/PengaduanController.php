@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pengaduan;
+use App\Models\FormOption;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -20,12 +21,14 @@ class PengaduanController extends Controller
 {
     public function index()
     {
-        return view('pengaduan');
+        return view('pengaduan', [
+            'kategoriOptions' => FormOption::ordered(FormOption::TYPE_COMPLAINT_CATEGORY),
+        ]);
     }
 
 public function store(Request $request)
 {
-    $request->validate([
+    $validated = $request->validate([
 
         'nama' => 'required|max:100',
         'jabatan' => 'required|max:100',
@@ -33,25 +36,40 @@ public function store(Request $request)
         'email' => 'required|email',
         'alamat' => 'required',
 
-        'kategori' => 'required',
+        'kategori' => 'required|string|max:255',
 
         'kritik' => 'required',
 
         'saran' => 'nullable',
 
-        'kategori_lainnya' => 'required_if:kategori,Lainnya',
+        'kategori_lainnya' => 'required_if:kategori,Lainnya|nullable|string|max:255',
 
         'signature' => 'nullable|string'
 
     ]);
 
-    $kategori = $request->kategori;
+    $kategoriOption = FormOption::query()
+        ->ofType(FormOption::TYPE_COMPLAINT_CATEGORY)
+        ->where('normalized_key', FormOption::normalizedKey($validated['kategori']))
+        ->first();
+
+    if (!$kategoriOption) {
+        return back()->withInput()->withErrors([
+            'kategori' => 'Pilih kategori pengaduan yang tersedia.',
+        ]);
+    }
+
+    $kategori = $kategoriOption->name;
 
     if (
-        $kategori == "Lainnya" &&
-        $request->filled('kategori_lainnya')
+        $kategori === 'Lainnya' &&
+        !empty(trim((string) ($validated['kategori_lainnya'] ?? '')))
     ) {
-        $kategori = $request->kategori_lainnya;
+        $kategori = trim(preg_replace('/\s+/u', ' ', $validated['kategori_lainnya']) ?? $validated['kategori_lainnya']);
+    } elseif ($kategori === 'Lainnya') {
+        return back()->withInput()->withErrors([
+            'kategori_lainnya' => 'Kategori lainnya wajib diisi.',
+        ]);
     }
 
 
@@ -151,9 +169,10 @@ public function store(Request $request)
 public function adminIndex()
 {
     $query = Pengaduan::query();
+    $user = auth()->user();
 
-    if (auth()->user()->role !== 'admin') {
-        $query->where('kepala_id', auth()->id());
+    if (!$user->isPengaduanAdmin()) {
+        $query->where('kepala_id', $user->id);
     }
 
     $pengaduans = $query->latest()->paginate(10);
@@ -166,7 +185,7 @@ public function adminIndex()
 
 public function exportExcel()
 {
-    abort_unless(auth()->user()->role === 'admin', 403);
+    abort_unless(auth()->user()->isPengaduanAdmin(), 403);
 
     $pengaduans = Pengaduan::query()
         ->select(['nama', 'instansi', 'kategori', 'created_at'])
@@ -196,7 +215,7 @@ public function exportExcel()
         'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
         'fill' => [
             'fillType' => Fill::FILL_SOLID,
-            'startColor' => ['rgb' => '5B2C83'],
+            'startColor' => ['rgb' => '0B4F9E'],
         ],
         'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
     ]);
@@ -230,15 +249,17 @@ public function exportExcel()
 
 public function show(Pengaduan $pengaduan)
 {
+    $user = auth()->user();
+
     abort_unless(
-        auth()->user()->role === 'admin' ||
-        (int) $pengaduan->kepala_id === (int) auth()->id(),
+        $user->isPengaduanAdmin() ||
+        (int) $pengaduan->kepala_id === (int) $user->id,
         403
     );
 
     $kepalaBagian = collect();
 
-    if (auth()->user()->role === 'admin') {
+    if ($user->isPengaduanAdmin()) {
         $kepalaBagian = User::where('role', 'kepala')
             ->orderBy('username')
             ->get();
@@ -252,7 +273,7 @@ public function show(Pengaduan $pengaduan)
 
 public function teruskan(Request $request, Pengaduan $pengaduan)
 {
-    abort_unless(auth()->user()->role === 'admin', 403);
+    abort_unless(auth()->user()->isPengaduanAdmin(), 403);
 
     $validated = $request->validate([
         'kepala_id' => ['required', 'integer', 'exists:users,id'],
@@ -318,11 +339,13 @@ public function jawab(Request $request, Pengaduan $pengaduan)
 
 public function downloadJawabanPdf(Pengaduan $pengaduan)
 {
+    $user = auth()->user();
+
     abort_unless(
-        auth()->user()->role === 'admin' ||
+        $user->isPengaduanAdmin() ||
         (
-            auth()->user()->role === 'kepala' &&
-            (int) $pengaduan->kepala_id === (int) auth()->id()
+            $user->role === User::ROLE_KEPALA &&
+            (int) $pengaduan->kepala_id === (int) $user->id
         ),
         403
     );
@@ -341,9 +364,11 @@ public function downloadJawabanPdf(Pengaduan $pengaduan)
 
 public function downloadPdf(Pengaduan $pengaduan)
 {
+    $user = auth()->user();
+
     abort_unless(
-        auth()->user()->role === 'admin' ||
-        (int) $pengaduan->kepala_id === (int) auth()->id(),
+        $user->isPengaduanAdmin() ||
+        (int) $pengaduan->kepala_id === (int) $user->id,
         403
     );
 

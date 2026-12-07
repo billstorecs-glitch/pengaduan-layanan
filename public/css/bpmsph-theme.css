@@ -1,12 +1,12 @@
 :root {
-    --bpmsph-purple: #5B2C83;
-    --bpmsph-purple-dark: #442063;
-    --bpmsph-purple-light: #8E5FC3;
-    --bpmsph-background: #F7F3FC;
+    --bpmsph-purple: #2E65AB;
+    --bpmsph-purple-dark: #214D87;
+    --bpmsph-purple-light: #4777B8;
+    --bpmsph-background: #F2F6FC;
     --bpmsph-white: #ffffff;
     --bpmsph-text: #2D2342;
     --bpmsph-radius: 10px;
-    --bpmsph-shadow: 0 10px 25px rgba(91, 44, 131, .12);
+    --bpmsph-shadow: 0 10px 25px rgba(33, 77, 135, .12);
 }
 
 body {
@@ -40,7 +40,7 @@ body.bpmsph-pakta {
 }
 
 :focus-visible {
-    outline: 3px solid rgba(91, 44, 131, .4);
+    outline: 3px solid rgba(46, 101, 171, .4);
     outline-offset: 3px;
 }
 

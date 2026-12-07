@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,12 +7,16 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\FormOptionController;
+use App\Http\Controllers\Admin\WebsiteContentController;
+use App\Http\Controllers\Admin\WebsiteServiceController;
 
 // Controller Pakta
 use App\Http\Controllers\PaktaController;
 use App\Http\Controllers\PaktaDashboardController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\WebsiteBannerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,22 +26,43 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::view('/layanan', 'layanan')->name('layanan');
+Route::get('/layanan', function () {
+    $services = \App\Models\WebsiteService::where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('id')
+        ->get();
 
-Route::view('/kontak', 'kontak')->name('kontak');
+    $websiteContents = \App\Models\WebsiteContent::pluck('value', 'key');
+
+    return view('layanan', compact('services', 'websiteContents'));
+})->name('layanan');
+
+Route::get('/kontak', [HomeController::class, 'contact'])->name('kontak');
 
 /*
 |--------------------------------------------------------------------------
-| LOGIN ADMIN PENGADUAN
+| LOGIN ADMIN BPMSPH
 |--------------------------------------------------------------------------
 */
 
+Route::get('/admin/login', [AuthController::class, 'showLogin'])
+    ->name('admin.login');
+
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->name('login');
+
+Route::get('/pakta/admin/login', fn () => redirect()->route('admin.login'))
+    ->name('pakta.admin.login');
+
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+    Route::post('/admin/login', [AuthController::class, 'login'])
+        ->name('admin.login.post');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.post');
+
+    Route::post('/pakta/admin/login', [AuthController::class, 'login'])
+        ->name('pakta.admin.login.post');
 });
 
 /*
@@ -76,28 +102,17 @@ Route::get('/bukti-pakta/{pakta}', [PaktaController::class, 'publicPdf'])
 
 /*
 |--------------------------------------------------------------------------
-| LOGIN ADMIN PAKTA
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware('guest')->group(function () {
-    Route::get('/pakta/admin/login', [AdminAuthController::class, 'showLogin'])
-        ->name('pakta.admin.login');
-
-    Route::post('/pakta/admin/login', [AdminAuthController::class, 'login'])
-        ->name('pakta.admin.login.post');
-});
-
-/*
-|--------------------------------------------------------------------------
 | ADMIN PENGADUAN DAN KEPALA BAGIAN
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin,kepala'])->group(function () {
+Route::middleware(['auth', 'role:super_admin,admin_pengaduan,kepala'])->group(function () {
 
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])
         ->name('admin.dashboard');
+
+    Route::get('/admin/dashboard/stats', [DashboardController::class, 'stats'])
+        ->name('admin.dashboard.stats');
 
     Route::get('/admin/pengaduan', [PengaduanController::class, 'adminIndex'])
         ->name('admin.pengaduan.index');
@@ -120,16 +135,61 @@ Route::middleware(['auth', 'role:admin,kepala'])->group(function () {
     Route::get('/admin/pengaduan/{pengaduan}/pdf-jawaban', [PengaduanController::class, 'downloadJawabanPdf'])
         ->name('admin.pengaduan.pdf-jawaban');
 
+    Route::get('/admin/logout', [AuthController::class, 'showLogoutConfirmation'])
+        ->name('logout.confirm');
+
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+});
 
-    /*
-    |--------------------------------------------------------------------------
-    | KELOLA AKUN KEPALA BAGIAN - KHUSUS ADMIN
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| KELOLA PILIHAN FORM DAN AKUN
+|--------------------------------------------------------------------------
+*/
 
-    Route::middleware('role:admin')->group(function () {
+Route::middleware('auth')->group(function () {
+
+    // Halaman pengelolaan pilihan
+    Route::get('/admin/form-options', [FormOptionController::class, 'index'])
+        ->middleware('role:super_admin,admin_pengaduan,admin_pakta')
+        ->name('admin.form-options.index');
+
+    // Kategori Pengaduan: Super Admin dan Admin Pengaduan
+    Route::middleware('role:super_admin,admin_pengaduan')->group(function () {
+
+        Route::post('/admin/form-options/categories', [FormOptionController::class, 'storeCategory'])
+            ->name('admin.form-options.categories.store');
+
+        Route::get('/admin/form-options/categories/{formOption}/edit', [FormOptionController::class, 'editCategory'])
+            ->name('admin.form-options.categories.edit');
+
+        Route::put('/admin/form-options/categories/{formOption}', [FormOptionController::class, 'updateCategory'])
+            ->name('admin.form-options.categories.update');
+
+        Route::delete('/admin/form-options/categories/{formOption}', [FormOptionController::class, 'deleteCategory'])
+            ->name('admin.form-options.categories.delete');
+    });
+
+    // Kepentingan Pakta: Super Admin dan Admin Pakta
+    Route::middleware('role:super_admin,admin_pakta')->group(function () {
+
+        Route::post('/admin/form-options/interests', [FormOptionController::class, 'storeInterest'])
+            ->name('admin.form-options.interests.store');
+
+        Route::get('/admin/form-options/interests/{formOption}/edit', [FormOptionController::class, 'editInterest'])
+            ->name('admin.form-options.interests.edit');
+
+        Route::put('/admin/form-options/interests/{formOption}', [FormOptionController::class, 'updateInterest'])
+            ->name('admin.form-options.interests.update');
+
+        Route::delete('/admin/form-options/interests/{formOption}', [FormOptionController::class, 'deleteInterest'])
+            ->name('admin.form-options.interests.delete');
+    });
+
+    // Kelola akun pengguna: Khusus Super Admin
+    Route::middleware('role:super_admin')->group(function () {
+
         Route::get('/admin/users', [UserController::class, 'index'])
             ->name('admin.users.index');
 
@@ -147,16 +207,58 @@ Route::middleware(['auth', 'role:admin,kepala'])->group(function () {
 
         Route::delete('/admin/users/{user}', [UserController::class, 'destroy'])
             ->name('admin.users.destroy');
+
+        // CMS Website: Khusus Super Admin
+        Route::get('/admin/website/contents', [WebsiteContentController::class, 'index'])
+            ->name('admin.website.contents.index');
+
+        Route::put('/admin/website/contents', [WebsiteContentController::class, 'update'])
+            ->name('admin.website.contents.update');
+
+        Route::get('/admin/website/services', [WebsiteServiceController::class, 'index'])
+            ->name('admin.website.services.index');
+
+        Route::get('/admin/website/services/create', [WebsiteServiceController::class, 'create'])
+            ->name('admin.website.services.create');
+
+        Route::post('/admin/website/services', [WebsiteServiceController::class, 'store'])
+            ->name('admin.website.services.store');
+
+        Route::get('/admin/website/services/{websiteService}/edit', [WebsiteServiceController::class, 'edit'])
+            ->name('admin.website.services.edit');
+
+        Route::put('/admin/website/services/{websiteService}', [WebsiteServiceController::class, 'update'])
+            ->name('admin.website.services.update');
+
+        Route::delete('/admin/website/services/{websiteService}', [WebsiteServiceController::class, 'destroy'])
+            ->name('admin.website.services.destroy');
+            Route::get('/admin/website/banners', [WebsiteBannerController::class, 'index'])
+    ->name('admin.website.banners.index');
+
+Route::get('/admin/website/banners/create', [WebsiteBannerController::class, 'create'])
+    ->name('admin.website.banners.create');
+
+Route::post('/admin/website/banners', [WebsiteBannerController::class, 'store'])
+    ->name('admin.website.banners.store');
+
+Route::get('/admin/website/banners/{websiteBanner}/edit', [WebsiteBannerController::class, 'edit'])
+    ->name('admin.website.banners.edit');
+
+Route::put('/admin/website/banners/{websiteBanner}', [WebsiteBannerController::class, 'update'])
+    ->name('admin.website.banners.update');
+
+Route::delete('/admin/website/banners/{websiteBanner}', [WebsiteBannerController::class, 'destroy'])
+    ->name('admin.website.banners.destroy');
     });
 });
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN PAKTA - KHUSUS ROLE ADMIN_PAKTA
+| ADMIN PAKTA - SUPER ADMIN DAN ADMIN PAKTA
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin_pakta'])
+Route::middleware(['auth', 'role:super_admin,admin_pakta'])
     ->prefix('pakta/admin')
     ->name('pakta.admin.')
     ->group(function () {
