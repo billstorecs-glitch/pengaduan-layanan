@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteBanner;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class WebsiteBannerController extends Controller
 {
@@ -34,8 +36,7 @@ class WebsiteBannerController extends Controller
     'sort_order' => ['nullable', 'integer', 'min:0'],
 ]);
 
-        $validated['image'] = $request->file('image')
-            ->store('website-banners', 'public');
+        $validated['image'] = $this->storeInPublicImages($request->file('image'));
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
@@ -67,8 +68,8 @@ class WebsiteBannerController extends Controller
                 Storage::disk('public')->delete($websiteBanner->image);
             }
 
-            $validated['image'] = $request->file('image')
-                ->store('website-banners', 'public');
+            $this->deletePublicBanner($websiteBanner->image);
+            $validated['image'] = $this->storeInPublicImages($request->file('image'));
         }
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
@@ -86,9 +87,40 @@ class WebsiteBannerController extends Controller
             Storage::disk('public')->delete($websiteBanner->image);
         }
 
+        $this->deletePublicBanner($websiteBanner->image);
         $websiteBanner->delete();
 
         return redirect()->route('admin.website.banners.index')
             ->with('success', 'Banner berhasil dihapus.');
+    }
+
+    private function storeInPublicImages(UploadedFile $image): string
+    {
+        $directory = public_path('img');
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $extension = strtolower($image->getClientOriginalExtension());
+        $extension = $extension === 'jpeg' ? 'jpg' : $extension;
+        $filename = 'home-hero-' . Str::uuid() . '.' . $extension;
+
+        $image->move($directory, $filename);
+
+        return 'img/' . $filename;
+    }
+
+    private function deletePublicBanner(?string $image): void
+    {
+        if (!$image || !str_starts_with($image, 'img/home-hero-')) {
+            return;
+        }
+
+        $path = public_path($image);
+
+        if (is_file($path)) {
+            unlink($path);
+        }
     }
 }

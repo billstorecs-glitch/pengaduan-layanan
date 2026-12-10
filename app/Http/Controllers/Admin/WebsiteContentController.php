@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\WebsiteContent;
 use App\Models\WebsiteBanner;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class WebsiteContentController extends Controller
 {
@@ -69,14 +71,20 @@ class WebsiteContentController extends Controller
                     Storage::disk('public')->delete($banner->image);
                 }
 
+                $this->deletePublicBanner($banner->image);
                 $banner->update([
-                    'image' => $request->file('banner_image')
-                        ->store('website-banners', 'public'),
+                    'image' => $this->storeInPublicImages($request->file('banner_image')),
                     'is_active' => true,
                 ]);
-
-                $hasChanges = true;
+            } else {
+                WebsiteBanner::create([
+                    'image' => $this->storeInPublicImages($request->file('banner_image')),
+                    'sort_order' => 0,
+                    'is_active' => true,
+                ]);
             }
+
+            $hasChanges = true;
         }
 
         $message = $hasChanges
@@ -86,5 +94,35 @@ class WebsiteContentController extends Controller
         return redirect()
             ->route('admin.website.contents.index')
             ->with('success', $message);
+    }
+
+    private function storeInPublicImages(UploadedFile $image): string
+    {
+        $directory = public_path('img');
+
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+
+        $extension = strtolower($image->getClientOriginalExtension());
+        $extension = $extension === 'jpeg' ? 'jpg' : $extension;
+        $filename = 'home-hero-' . Str::uuid() . '.' . $extension;
+
+        $image->move($directory, $filename);
+
+        return 'img/' . $filename;
+    }
+
+    private function deletePublicBanner(?string $image): void
+    {
+        if (!$image || !str_starts_with($image, 'img/home-hero-')) {
+            return;
+        }
+
+        $path = public_path($image);
+
+        if (is_file($path)) {
+            unlink($path);
+        }
     }
 }

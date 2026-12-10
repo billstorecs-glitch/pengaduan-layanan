@@ -63,52 +63,52 @@
             </div>
 
             <div class="card-body p-4">
+                <div class="mb-4">
+                    <label for="banner_image" class="form-label fw-semibold">
+                        {{ $banner ? 'Ganti Gambar Banner' : 'Pilih Gambar Banner' }}
+                    </label>
+
+                    <input
+                        type="file"
+                        name="banner_image"
+                        id="banner_image"
+                        class="form-control"
+                        accept=".jpg,.jpeg,.png,.webp"
+                    >
+
+                    <small class="text-muted">
+                        Format JPG, JPEG, PNG, atau WEBP.
+                        Maksimal 3 MB. Kosongkan jika tidak ingin mengubah banner.
+                    </small>
+                </div>
+
                 @if($banner)
-
-                    <div class="mb-4">
-                        <label for="banner_image" class="form-label fw-semibold">
-                            Ganti Gambar Banner
-                        </label>
-
-                        <input
-                            type="file"
-                            name="banner_image"
-                            id="banner_image"
-                            class="form-control"
-                            accept=".jpg,.jpeg,.png,.webp"
-                        >
-
-                        <small class="text-muted">
-                            Format JPG, JPEG, PNG, atau WEBP.
-                            Maksimal 3 MB. Kosongkan jika tidak ingin mengganti gambar.
-                        </small>
-                    </div>
-
                     @php
                         $bannerUrl = str_starts_with($banner->image, 'img/')
                             ? asset($banner->image)
                             : \Illuminate\Support\Facades\Storage::disk('public')->url($banner->image);
                     @endphp
+                @else
+                    @php
+                        $bannerUrl = asset('img/home-hero.jpg');
+                    @endphp
+                @endif
+
+                <div>
+                    <label class="form-label fw-semibold">
+                        {{ $banner ? 'Preview Banner Saat Ini' : 'Preview Banner Default' }}
+                    </label>
 
                     <div>
-                        <label class="form-label fw-semibold">
-                            Preview Banner Saat Ini
-                        </label>
-
-                        <div>
-                            <img
-                                src="{{ $bannerUrl }}"
-                                alt="Banner BPMSPH"
-                                style="width:100%; max-width:600px; height:220px; object-fit:cover; border-radius:10px;"
-                            >
-                        </div>
+                        <img
+                            id="banner-preview"
+                            src="{{ $bannerUrl }}"
+                            alt="Banner BPMSPH"
+                            style="width:100%; max-width:600px; height:220px; object-fit:cover; border-radius:10px;"
+                        >
                     </div>
+                </div>
 
-                @else
-                    <div class="alert alert-warning mb-0">
-                        Belum ada banner. Banner perlu ditambahkan terlebih dahulu.
-                    </div>
-                @endif
             </div>
         </div>
 
@@ -178,4 +178,20 @@
 
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('banner_image');
+    const preview = document.getElementById('banner-preview');
+
+    if (!input || !preview) return;
+
+    input.addEventListener('change', function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        preview.src = URL.createObjectURL(file);
+    });
+});
+</script>
 @endsection

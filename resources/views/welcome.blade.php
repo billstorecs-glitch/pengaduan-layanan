@@ -61,9 +61,10 @@
                  alt="{{ $banner->alt_text ?: 'Banner BPMSPH' }}">
         </div>
     @empty
-        <div class="home-hero-photo-placeholder"
-             role="img"
-             aria-label="Tempat foto BPMSPH"></div>
+        <div class="home-hero-slide is-active">
+            <img src="{{ asset('img/home-hero.jpg') }}"
+                 alt="Hero BPMSPH">
+        </div>
     @endforelse
 </div>
 
@@ -156,11 +157,10 @@ function showSlide(index) {
 @endif
     </section>
 
-    <section class="home-explanation" id="layanan">
+       <section class="home-explanation" id="layanan">
             <span class="home-eyebrow">{{ $websiteContents->get('services_label', 'LAYANAN PUBLIK') }}</span>
             <h2>{{ $websiteContents->get('services_title', 'Mengenal Layanan Kami') }}</h2>
             <p>{{ $websiteContents->get('services_description') }}</p>
-        </div>
 
         <div class="explanation-grid">
                         <article class="explanation-item explanation-item--pakta" id="layanan-pakta">
@@ -196,7 +196,6 @@ function showSlide(index) {
             <span class="home-eyebrow">{{ $websiteContents->get('about_label', 'TENTANG KAMI') }}</span>
             <h2>{{ $websiteContents->get('about_title', 'Balai Pengujian Mutu dan Sertifikasi Produk Hewan') }}</h2>
             <p>{{ $websiteContents->get('about_description') }}</p>
-        </div>
     </section>
 
 </div>
