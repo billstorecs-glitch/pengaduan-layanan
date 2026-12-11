@@ -1,4 +1,3 @@
-
 <?php
 
 namespace Database\Seeders;
@@ -15,7 +14,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Super Administrator',
                 'email' => 'admin@pengaduan.com',
-                'password' => 'GantiPassword123!',
+                'password' => 'Admin123',
                 'role' => User::ROLE_SUPER_ADMIN,
                 'bagian' => 'Administrator',
                 'email_verified_at' => now(),
