@@ -59,4 +59,4 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts \
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "set -e; sed -i \"s/^Listen 80$/Listen ${PORT:-8080}/\" /etc/apache2/ports.conf; sed -i \"s/\\*:80>/\\*:${PORT:-8080}>/\" /etc/apache2/sites-available/000-default.conf; php artisan config:clear; php artisan migrate --force; php artisan config:cache; exec apache2-foreground"]
+CMD ["sh", "-c", "set -e; sed -i \"s/^Listen 80$/Listen ${PORT:-8080}/\" /etc/apache2/ports.conf; sed -i \"s/\\*:80>/\\*:${PORT:-8080}>/\" /etc/apache2/sites-available/000-default.conf; php artisan config:clear; php artisan migrate --force; php artisan db:seed --force; php artisan config:cache; exec apache2-foreground"]
