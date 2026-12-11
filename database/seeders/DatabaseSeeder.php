@@ -9,12 +9,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(
+        User::updateOrCreate(
             ['username' => 'admin'],
             [
                 'name' => 'Super Administrator',
                 'email' => 'admin@pengaduan.com',
-                'password' => 'Admin123',
+                'password' => 'Admin321',
                 'role' => User::ROLE_SUPER_ADMIN,
                 'bagian' => 'Administrator',
                 'email_verified_at' => now(),
