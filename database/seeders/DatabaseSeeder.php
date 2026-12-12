@@ -20,5 +20,29 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+
+        User::updateOrCreate(
+            ['username' => 'admin_pengaduan'],
+            [
+                'name' => 'Admin Pengaduan',
+                'email' => 'admin.pengaduan@pengaduan.com',
+                'password' => 'Admin321',
+                'role' => User::ROLE_PENGADUAN_ADMIN,
+                'bagian' => 'Pengaduan',
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::updateOrCreate(
+            ['username' => 'admin_pakta'],
+            [
+                'name' => 'Admin Pakta',
+                'email' => 'admin.pakta@pengaduan.com',
+                'password' => 'Admin321',
+                'role' => User::ROLE_PAKTA_ADMIN,
+                'bagian' => 'Pakta Integritas',
+                'email_verified_at' => now(),
+            ]
+        );
     }
 }
