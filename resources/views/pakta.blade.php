@@ -28,7 +28,6 @@
     'serviceName' => 'Pakta Integritas',
     'navigationItems' => [
         ['label' => 'Beranda', 'url' => route('home'), 'icon' => 'bi bi-house-door', 'active' => false],
-        ['label' => 'Dashboard', 'url' => route('pakta.dashboard'), 'icon' => 'bi bi-speedometer2', 'active' => request()->routeIs('pakta.dashboard')],
         ['label' => 'Pakta Integritas', 'url' => route('pakta.form'), 'icon' => 'bi bi-file-earmark-text', 'active' => request()->routeIs('pakta.form')],
     ],
 ])

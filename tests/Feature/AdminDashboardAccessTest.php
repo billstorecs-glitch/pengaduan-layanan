@@ -27,10 +27,11 @@ class AdminDashboardAccessTest extends TestCase
         $this->get(route('pakta.form'))
             ->assertOk()
             ->assertDontSee('Login Admin')
-            ->assertDontSee(route('login'));
+            ->assertDontSee(route('pakta.dashboard'));
 
         $this->get(route('pakta.dashboard'))
             ->assertOk()
+            ->assertSee(route('pakta.dashboard'))
             ->assertDontSee('Login Admin')
             ->assertDontSee(route('login'));
 
