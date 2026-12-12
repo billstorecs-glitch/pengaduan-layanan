@@ -24,14 +24,6 @@
                 @csrf
                 @method('PUT')
 
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Banner Saat Ini</label>
-                    <div>
-                        <img src="{{ $imageUrl }}" alt="{{ $websiteBanner->alt_text }}"
-                             style="width:100%;max-width:600px;height:220px;object-fit:cover;border-radius:10px;">
-                    </div>
-                </div>
-
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Ganti Gambar Banner</label>
                     <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp">
@@ -41,6 +33,12 @@
                     @enderror
                 </div>
 
+                @include('admin.website.banners._position-picker', [
+                    'previewImageUrl' => $imageUrl,
+                    'positionX' => old('position_x', $websiteBanner->position_x),
+                    'positionY' => old('position_y', $websiteBanner->position_y),
+                    'imageInputName' => 'image',
+                ])
 
 <div class="mb-3">
     <label class="form-label fw-semibold">Judul Banner</label>

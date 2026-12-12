@@ -69,6 +69,8 @@ class WebsiteImageStorageTest extends TestCase
         $this->actingAs($admin)
             ->put(route('admin.website.banners.update', $banner), [
                 'image' => UploadedFile::fake()->image('banner-baru.jpg'),
+                'position_x' => 25,
+                'position_y' => 75,
                 'sort_order' => 0,
                 'is_active' => 1,
             ])
@@ -76,6 +78,8 @@ class WebsiteImageStorageTest extends TestCase
 
         $banner->refresh();
         $this->assertStringStartsWith('img/', $banner->image);
+        $this->assertSame(25, $banner->position_x);
+        $this->assertSame(75, $banner->position_y);
         Storage::disk('images')->assertMissing($oldImage);
         Storage::disk('images')->assertExists($banner->image);
     }
@@ -96,6 +100,8 @@ class WebsiteImageStorageTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.website.banners.store'), [
                 'image' => UploadedFile::fake()->image('banner-pengganti.jpg'),
+                'position_x' => 20,
+                'position_y' => 80,
                 'sort_order' => 0,
                 'is_active' => 1,
             ])
@@ -106,6 +112,49 @@ class WebsiteImageStorageTest extends TestCase
         $this->assertNotSame($oldImage, $banner->image);
         Storage::disk('images')->assertMissing($oldImage);
         Storage::disk('images')->assertExists($banner->image);
+    }
+
+    public function test_banner_position_is_saved_and_rendered_on_the_homepage(): void
+    {
+        Storage::fake('images');
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.website.banners.store'), [
+                'image' => UploadedFile::fake()->image('banner-posisi.jpg'),
+                'position_x' => 18,
+                'position_y' => 72,
+                'sort_order' => 0,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.website.banners.index'));
+
+        $banner = WebsiteBanner::firstOrFail();
+        $this->assertSame(18, $banner->position_x);
+        $this->assertSame(72, $banner->position_y);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('object-position: 18% 72%;', false);
+    }
+
+    public function test_content_page_banner_upload_saves_selected_position(): void
+    {
+        Storage::fake('images');
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->put(route('admin.website.contents.update'), [
+                'contents' => ['nonexistent' => ''],
+                'banner_image' => UploadedFile::fake()->image('banner-konten.jpg'),
+                'position_x' => 30,
+                'position_y' => 65,
+            ])
+            ->assertRedirect(route('admin.website.contents.index'));
+
+        $banner = WebsiteBanner::firstOrFail();
+        $this->assertSame(30, $banner->position_x);
+        $this->assertSame(65, $banner->position_y);
     }
 
     private function createAdmin(): User

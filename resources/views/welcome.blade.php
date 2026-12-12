@@ -58,7 +58,8 @@
         <div class="home-hero-slide {{ $index === 0 ? 'is-active' : '' }}"
              aria-hidden="{{ $index === 0 ? 'false' : 'true' }}">
             <img src="{{ $imageUrl }}"
-                 alt="{{ $banner->alt_text ?: 'Banner BPMSPH' }}">
+                 alt="{{ $banner->alt_text ?: 'Banner BPMSPH' }}"
+                 style="object-position: {{ $banner->position_x }}% {{ $banner->position_y }}%;">
         </div>
     @empty
         <div class="home-hero-slide is-active">
