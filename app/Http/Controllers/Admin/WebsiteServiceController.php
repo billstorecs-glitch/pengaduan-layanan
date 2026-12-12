@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\WebsiteService;
+use App\Support\PublicImageStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class WebsiteServiceController extends Controller
 {
+    public function __construct(private PublicImageStorage $images) {}
+
     public function index()
     {
         $services = WebsiteService::orderBy('sort_order')
@@ -35,8 +37,7 @@ class WebsiteServiceController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')
-                ->store('website-services', 'public');
+            $validated['image'] = $this->images->store($request->file('image'));
         }
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
@@ -66,21 +67,18 @@ class WebsiteServiceController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            if (
-                $websiteService->image &&
-                str_starts_with($websiteService->image, 'website-services/')
-            ) {
-                Storage::disk('public')->delete($websiteService->image);
-            }
-
-            $validated['image'] = $request->file('image')
-                ->store('website-services', 'public');
+            $oldImage = $websiteService->image;
+            $validated['image'] = $this->images->store($request->file('image'));
+        } else {
+            $oldImage = null;
         }
 
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
 
         $websiteService->update($validated);
+
+        $this->images->delete($oldImage);
 
         return redirect()
             ->route('admin.website.services.index')
@@ -89,13 +87,7 @@ class WebsiteServiceController extends Controller
 
     public function destroy(WebsiteService $websiteService)
     {
-        if (
-            $websiteService->image &&
-            str_starts_with($websiteService->image, 'website-services/')
-        ) {
-            Storage::disk('public')->delete($websiteService->image);
-        }
-
+        $this->images->delete($websiteService->image);
         $websiteService->delete();
 
         return redirect()

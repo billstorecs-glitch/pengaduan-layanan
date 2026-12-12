@@ -55,7 +55,7 @@ RUN composer dump-autoload --no-dev --optimize --no-scripts \
         storage/framework/views \
         storage/logs \
         bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache public/img
 
 EXPOSE 8080
 

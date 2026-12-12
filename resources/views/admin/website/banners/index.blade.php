@@ -18,7 +18,8 @@
                 <i class="bi bi-arrow-left me-1"></i> Kembali
             </a>
             <a href="{{ route('admin.website.banners.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1"></i> Tambah Banner
+                <i class="bi bi-plus-lg me-1"></i>
+                {{ $banners->count() === 1 ? 'Ganti Banner' : 'Tambah Banner' }}
             </a>
         </div>
     </div>
