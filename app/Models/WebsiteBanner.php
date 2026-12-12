@@ -8,8 +8,6 @@ class WebsiteBanner extends Model
 {
     protected $fillable = [
         'image',
-        'position_x',
-        'position_y',
         'title',
         'highlight',
         'description',
@@ -23,8 +21,6 @@ class WebsiteBanner extends Model
         return [
             'sort_order' => 'integer',
             'is_active' => 'boolean',
-            'position_x' => 'integer',
-            'position_y' => 'integer',
         ];
     }
 }

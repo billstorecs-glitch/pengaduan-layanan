@@ -37,8 +37,6 @@ class WebsiteBannerController extends Controller
     {
         $validated = $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'position_x' => ['sometimes', 'required', 'integer', 'between:0,100'],
-            'position_y' => ['sometimes', 'required', 'integer', 'between:0,100'],
             'title' => ['nullable', 'string', 'max:255'],
             'highlight' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -46,8 +44,6 @@ class WebsiteBannerController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $validated['position_x'] = $validated['position_x'] ?? 50;
-        $validated['position_y'] = $validated['position_y'] ?? 40;
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
         $validated['is_active'] = $request->boolean('is_active');
 
@@ -81,8 +77,6 @@ class WebsiteBannerController extends Controller
     {
         $validated = $request->validate([
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'position_x' => ['sometimes', 'required', 'integer', 'between:0,100'],
-            'position_y' => ['sometimes', 'required', 'integer', 'between:0,100'],
             'title' => ['nullable', 'string', 'max:255'],
             'highlight' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:2000'],

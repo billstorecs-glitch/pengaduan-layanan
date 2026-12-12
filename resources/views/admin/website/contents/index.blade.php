@@ -94,12 +94,20 @@
                     @endphp
                 @endif
 
-                @include('admin.website.banners._position-picker', [
-                    'previewImageUrl' => $bannerUrl,
-                    'positionX' => old('position_x', $banner->position_x ?? 50),
-                    'positionY' => old('position_y', $banner->position_y ?? 40),
-                    'imageInputName' => 'banner_image',
-                ])
+                <div>
+                    <label class="form-label fw-semibold">
+                        {{ $banner ? 'Preview Banner Saat Ini' : 'Preview Banner Default' }}
+                    </label>
+
+                    <div>
+                        <img
+                            id="banner-preview"
+                            src="{{ $bannerUrl }}"
+                            alt="Banner BPMSPH"
+                            style="width:100%; max-width:600px; height:220px; object-fit:cover; border-radius:10px;"
+                        >
+                    </div>
+                </div>
 
             </div>
         </div>
@@ -171,4 +179,19 @@
     </form>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('banner_image');
+    const preview = document.getElementById('banner-preview');
+
+    if (!input || !preview) return;
+
+    input.addEventListener('change', function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        preview.src = URL.createObjectURL(file);
+    });
+});
+</script>
 @endsection

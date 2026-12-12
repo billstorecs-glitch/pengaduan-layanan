@@ -67,7 +67,7 @@
                                 <td>
                                     <img src="{{ $imageUrl }}"
                                          alt="{{ $banner->alt_text }}"
-                                         style="width:190px;height:85px;object-fit:cover;object-position:{{ $banner->position_x }}% {{ $banner->position_y }}%;border-radius:8px;">
+                                         style="width:190px;height:85px;object-fit:cover;border-radius:8px;">
                                 </td>
 
                                 <td>

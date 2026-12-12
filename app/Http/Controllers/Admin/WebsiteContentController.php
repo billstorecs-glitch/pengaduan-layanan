@@ -37,8 +37,6 @@ class WebsiteContentController extends Controller
                 'mimes:jpg,jpeg,png,webp',
                 'max:3072',
             ],
-            'position_x' => ['sometimes', 'required', 'integer', 'between:0,100'],
-            'position_y' => ['sometimes', 'required', 'integer', 'between:0,100'],
         ]);
 
         $hasChanges = false;
@@ -60,39 +58,26 @@ class WebsiteContentController extends Controller
         }
 
         // Ganti banner hanya jika admin memilih gambar baru
-        $banner = WebsiteBanner::orderBy('sort_order')
-            ->orderBy('id')
-            ->first();
-
         if ($request->hasFile('banner_image')) {
+            $banner = WebsiteBanner::orderBy('sort_order')
+                ->orderBy('id')
+                ->first();
+
             if ($banner) {
                 $oldImage = $banner->image;
                 $banner->update([
                     'image' => $this->images->store($request->file('banner_image')),
-                    'position_x' => $validated['position_x'] ?? $banner->position_x,
-                    'position_y' => $validated['position_y'] ?? $banner->position_y,
                     'is_active' => true,
                 ]);
                 $this->images->delete($oldImage);
             } else {
                 WebsiteBanner::create([
                     'image' => $this->images->store($request->file('banner_image')),
-                    'position_x' => $validated['position_x'] ?? 50,
-                    'position_y' => $validated['position_y'] ?? 40,
                     'sort_order' => 0,
                     'is_active' => true,
                 ]);
             }
 
-            $hasChanges = true;
-        } elseif ($banner && (
-            (isset($validated['position_x']) && $banner->position_x !== (int) $validated['position_x'])
-            || (isset($validated['position_y']) && $banner->position_y !== (int) $validated['position_y'])
-        )) {
-            $banner->update([
-                'position_x' => $validated['position_x'] ?? $banner->position_x,
-                'position_y' => $validated['position_y'] ?? $banner->position_y,
-            ]);
             $hasChanges = true;
         }
 

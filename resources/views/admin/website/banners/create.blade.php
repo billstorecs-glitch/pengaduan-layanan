@@ -26,13 +26,6 @@
                     @enderror
                 </div>
 
-                @include('admin.website.banners._position-picker', [
-                    'previewImageUrl' => null,
-                    'positionX' => old('position_x', 50),
-                    'positionY' => old('position_y', 40),
-                    'imageInputName' => 'image',
-                ])
-
 <div class="mb-3">
     <label class="form-label fw-semibold">Judul Banner</label>
     <input type="text" name="title" class="form-control"
